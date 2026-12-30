@@ -13,7 +13,7 @@ const { createSubtitleHandler } = require('../subtitles');
 function temporary(t) {
     const testRoot = path.resolve(__dirname, '..', '.test-work');
     fs.mkdirSync(testRoot, { recursive: true });
-    const dir = fs.mkdtempSync(path.join(testRoot, 'ClinicaPC-test-'));
+    const dir = fs.mkdtempSync(path.join(testRoot, 'YTButtonPro-test-'));
     assert.ok(dir.startsWith(testRoot + path.sep));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     return dir;
@@ -182,7 +182,7 @@ test('servidor instalado: ping, página, tres scripts y configuración persisten
     const port = reservation.address().port;
     await new Promise(resolve => reservation.close(resolve));
     const child = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
-        windowsHide: true, env: { ...process.env, CLINICAPC_PORT: String(port), CLINICAPC_DATA_DIR: dir, CLINICAPC_DISABLE_BACKGROUND: '1' }
+        windowsHide: true, env: { ...process.env, YTBUTTONPRO_PORT: String(port), YTBUTTONPRO_DATA_DIR: dir, YTBUTTONPRO_DISABLE_BACKGROUND: '1' }
     });
     t.after(async () => {
         child.kill();
@@ -196,7 +196,7 @@ test('servidor instalado: ping, página, tres scripts y configuración persisten
         try { ping = await (await fetch(base + '/ping')).json(); break; }
         catch (_) { await new Promise(resolve => setTimeout(resolve, 50)); }
     }
-    assert.equal(ping?.app, 'ClinicaPC-Tools', stderr);
+    assert.equal(ping?.app, 'YTButton Pro', stderr);
     assert.equal(ping.version, require('../release.json').version);
     assert.equal(ping.updatesApi, 1);
     const updates = await (await fetch(base + '/updates/status')).json();
@@ -209,7 +209,7 @@ test('servidor instalado: ping, página, tres scripts y configuración persisten
     assert.equal(invalidClip.status, 400);
     assert.match((await invalidClip.json()).error, /final del recorte/);
     assert.match(await (await fetch(base + '/instalar')).text(), /Instalar SUBTÍTULOS/);
-    for (const filename of ['ClinicaPC-YouTube.user.js', ...['MP3', 'MP4', 'Subtitulos'].map(type => 'YouTube-' + type + '-PRO.user.js')]) {
+    for (const filename of ['YTButton-Pro.user.js', ...['MP3', 'MP4', 'Subtitulos'].map(type => 'YouTube-' + type + '-PRO.user.js')]) {
         const script = await fetch(base + '/scripts/' + filename);
         assert.equal(script.status, 200);
         assert.match(script.headers.get('content-type'), /javascript/);
@@ -234,6 +234,17 @@ test('servidor instalado: ping, página, tres scripts y configuración persisten
     assert.equal(preferences.removeNumbers, true);
     assert.equal(preferences.removeTimestamps, true);
     assert.equal(preferences.plainText, true);
+    fs.mkdirSync(output, { recursive: true });
+    const unsafe = path.join(output, 'audio.mp3.cmd');
+    fs.writeFileSync(unsafe, '');
+    const outside = path.join(dir, 'fuera.mp3');
+    fs.writeFileSync(outside, '');
+    for (const route of ['/open-file', '/open-folder']) {
+        for (const target of [unsafe, outside, output, path.join(output, 'eliminado.mp4'), 123]) {
+            const response = await fetch(base + route, { method: 'POST', body: JSON.stringify({ path: target }) });
+            assert.equal(response.status, 400);
+        }
+    }
     const invalidPreference = await fetch(base + '/config', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ type: 'subtitles', plainText: 'yes' }) });
     assert.equal(invalidPreference.status, 400);

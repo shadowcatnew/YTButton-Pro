@@ -26,7 +26,7 @@ function guide(browser = null, suiteVersion = null) {
         async fetch(url, options = {}) {
             requests.push({ url, options });
             return { ok: true, async json() {
-                if (url === '/ping') return { app: 'ClinicaPC-Tools', version: CURRENT_VERSION };
+                if (url === '/ping') return { app: 'YTButton Pro', version: CURRENT_VERSION };
                 if (options.method === 'POST') return { ok: true };
                 return { configured: !!browser, browser };
             } };

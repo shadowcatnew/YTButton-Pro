@@ -11,8 +11,8 @@ internal static class BrowserSupportTests {
             string work = args[0];
             string recorder = Path.Combine(work, "navegador de prueba.exe");
             string capture = Path.Combine(work, "url.txt");
-            Environment.SetEnvironmentVariable("CLINICAPC_DATA_DIR", work);
-            Environment.SetEnvironmentVariable("CLINICAPC_BROWSER_TEST_CAPTURE", capture);
+            Environment.SetEnvironmentVariable("YTBUTTONPRO_DATA_DIR", work);
+            Environment.SetEnvironmentVariable("YTBUTTONPRO_BROWSER_TEST_CAPTURE", capture);
             string[] actions = { "guide", "extension", "permissions", "install", "youtube" };
             string[] permissions = { "opera://extensions/", "opera://extensions/", "chrome://extensions/?id=dhdgffkkebhmkfjojejmpbldmpobfkfo", "edge://extensions/", "about:addons" };
             for (int i = 0; i < BrowserSupport.Ids.Length; i++) {

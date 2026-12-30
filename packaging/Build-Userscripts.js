@@ -2,12 +2,12 @@
 const fs = require('fs');
 const path = require('path');
 
-const SUITE_FILE = 'ClinicaPC-YouTube.user.js';
+const SUITE_FILE = 'YTButton-Pro.user.js';
 function buildSuite(root = path.resolve(__dirname, '..')) {
     const version = JSON.parse(fs.readFileSync(path.join(root, 'release.json'), 'utf8')).version;
     const header = `// ==UserScript==
-// @name         ClinicaPC YouTube - AUDIO, VIDEO y SUBTÍTULOS
-// @namespace    ClinicaPC-Tools
+// @name         YTButton Pro - AUDIO, VIDEO y SUBTÍTULOS
+// @namespace    YTButton Pro
 // @version      ${version}
 // @description  Los tres botones de descarga con sus ajustes en una sola instalación.
 // @match        https://*.youtube.com/*
@@ -17,8 +17,8 @@ function buildSuite(root = path.resolve(__dirname, '..')) {
 // @connect      127.0.0.1
 // @run-at       document-idle
 // @noframes
-// @downloadURL  https://github.com/shadowcatnew/ClinicaPC-Tools/releases/latest/download/${SUITE_FILE}
-// @updateURL    https://github.com/shadowcatnew/ClinicaPC-Tools/releases/latest/download/${SUITE_FILE}
+// @downloadURL  https://github.com/shadowcatnew/YTButton-Pro/releases/latest/download/${SUITE_FILE}
+// @updateURL    https://github.com/shadowcatnew/YTButton-Pro/releases/latest/download/${SUITE_FILE}
 // ==/UserScript==
 
 `;
@@ -41,8 +41,8 @@ function buildSuite(root = path.resolve(__dirname, '..')) {
         return source.slice(source.indexOf('// ==/UserScript==') + '// ==/UserScript=='.length).trim();
     });
     const output = header + `(function () {\nif (location.hostname === '127.0.0.1' && location.pathname.startsWith('/instalar')) {\n` +
-        `document.documentElement.setAttribute('data-clinicapc-suite', '${version}');\nreturn;\n}\n` +
-        scripts.map(source => 'try {\n' + source + '\n} catch (error) { console.error("ClinicaPC: no se pudo iniciar un módulo", error); }').join('\n\n;\n\n') + '\n})();\n';
+        `document.documentElement.setAttribute('data-ytbuttonpro-suite', '${version}');\nreturn;\n}\n` +
+        scripts.map(source => 'try {\n' + source + '\n} catch (error) { console.error("YTButtonPro: no se pudo iniciar un módulo", error); }').join('\n\n;\n\n') + '\n})();\n';
     fs.writeFileSync(path.join(root, SUITE_FILE), output, 'utf8');
     return output;
 }

@@ -1,5 +1,5 @@
 /**
- * ClinicaPC-Tools — YouTube MP3/MP4/Subtitles Server v9.0
+ * YTButton Pro — YouTube MP3/MP4/Subtitles Server v10.0
  * Puerto: 9876
  * MOV = MP4 renombrado, subtítulos independientes con configuración propia.
  */
@@ -11,12 +11,12 @@ const fs     = require('fs');
 const APP_VERSION = require('./release.json').version;
 const { normalizeClip, clipArgs, clipTitle } = require('./clip');
 
-const PORT        = Number(process.env.CLINICAPC_PORT || 9876);
+const PORT        = Number(process.env.YTBUTTONPRO_PORT || 9876);
 const BASE        = __dirname;
 const YTDLP       = path.join(BASE, 'yt-dlp.exe');
 const NODE_DIR    = path.join(BASE, 'node');
 const DEFAULT_OUT = path.join(os.homedir(), 'Downloads');
-const COOKIES_DIR = process.env.CLINICAPC_DATA_DIR || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'ClinicaPC-Tools', 'data');
+const COOKIES_DIR = process.env.YTBUTTONPRO_DATA_DIR || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'YTButton Pro', 'data');
 const COOKIES_FILE = path.join(COOKIES_DIR, 'cookies.txt');
 const CONFIG_FILE = path.join(COOKIES_DIR, 'config.json');
 
@@ -92,28 +92,82 @@ function cors(res) {
 
 // Valida que la ruta esté dentro de alguna carpeta de descargas configurada
 function resolveDownloadPath(target) {
-    if (!target) return null;
-    let p = path.normalize(path.isAbsolute(target) ? target : path.join(os.homedir(), target));
+    if (typeof target !== 'string' || !target || target.includes('\0')) return null;
+    const p = path.resolve(os.homedir(), target);
+    if (!/\.(mp3|m4a|flac|opus|ogg|wav|aac|webm|mp4|mov|mkv|srt|vtt|txt)$/i.test(p) ||
+        p.slice(2).includes(':') || !fs.statSync(p, { throwIfNoEntry: false })?.isFile()) return null;
     const roots = ['mp4', 'mp3', 'subtitles']
         .map(t => config[t] && config[t].downloadPath)
         .filter(Boolean)
-        .map(r => path.normalize(path.isAbsolute(r) ? r : path.join(os.homedir(), r)).toLowerCase());
-    const low = p.toLowerCase();
-    const inRoot = roots.some(r => low === r || low.startsWith(r + path.sep));
-    if (!inRoot || !fs.existsSync(p)) return null;
-    return p;
+        .map(r => path.resolve(os.homedir(), r));
+    const real = fs.realpathSync(p);
+    if (path.extname(real).toLowerCase() !== path.extname(p).toLowerCase()) return null;
+    return roots.some(root => {
+        if (!fs.existsSync(root)) return false;
+        const relative = path.relative(fs.realpathSync(root), real);
+        return relative && !path.isAbsolute(relative) && !relative.startsWith('..' + path.sep) && relative !== '..';
+    }) ? real : null;
 }
 
 // Abre el archivo con su programa por defecto, o la carpeta con el archivo seleccionado
 function openInExplorer(target, select) {
     return new Promise((resolve, reject) => {
-        try {
-            const args = select ? ['/select,' + target] : [target];
-            const child = spawn('explorer.exe', args, { detached: true, stdio: 'ignore', windowsHide: true });
-            child.on('error', reject);
-            child.unref();
-            resolve();
-        } catch (e) { reject(e); }
+        // Solo se oculta la consola auxiliar. Windows abre el destino en modo normal.
+        const command = select ? `
+            $ErrorActionPreference = 'Stop'
+            Add-Type -Namespace CPC -Name Window -MemberDefinition @'
+                [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+                [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr h, int cmd);
+                [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+                [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+'@
+            $shell = New-Object -ComObject Shell.Application
+            $file = $env:CPC_OPEN_PATH
+            $folder = [IO.Path]::GetDirectoryName($file)
+            $name = [IO.Path]::GetFileName($file)
+            for ($i = 0; $i -lt 40; $i++) {
+                foreach ($window in $shell.Windows()) {
+                    try {
+                        $view = $window.Document
+                        if ($view.Folder.Self.Path -ne $folder) { continue }
+                        $item = $view.Folder.ParseName($name)
+                        if (!$item) { continue }
+                        $handle = [IntPtr]$window.HWND
+                        if ([CPC.Window]::IsIconic($handle)) {
+                            [void][CPC.Window]::ShowWindowAsync($handle, 9)
+                            Start-Sleep -Milliseconds 150
+                        }
+                        $view.SelectItem($item, 29)
+                        [void][CPC.Window]::SetForegroundWindow($handle)
+                        Start-Sleep -Milliseconds 100
+                        if ($window.Visible -and ![CPC.Window]::IsIconic($handle) -and $view.SelectedItems().Item(0).Path -eq $file) {
+                            if ([CPC.Window]::GetForegroundWindow() -ne $handle) { Write-Output 'background' }
+                            exit 0
+                        }
+                    } catch { continue }
+                }
+                if ($i -eq 0) { $shell.Open($folder) }
+                if ($i -eq 16) { $shell.Explore($folder) }
+                Start-Sleep -Milliseconds 150
+            }
+            throw 'Explorer selection failed'
+        ` : [
+            "$ErrorActionPreference = 'Stop'",
+            '$info = New-Object System.Diagnostics.ProcessStartInfo',
+            '$info.UseShellExecute = $true',
+            '$info.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Normal',
+            '$info.FileName = $env:CPC_OPEN_PATH',
+            "$info.Verb = 'open'",
+            '[void][System.Diagnostics.Process]::Start($info)'
+        ].join('; ');
+        const shell = path.join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+        execFile(shell, ['-NoProfile', '-NonInteractive', '-Command', command], {
+            windowsHide: true, timeout: 15000, env: { ...process.env, CPC_OPEN_PATH: target }
+        }, (error, stdout) => {
+            if (!error) return resolve(stdout.trim() === 'background');
+            reject(new Error(select ? 'No se pudo confirmar la selección en el Explorador. Abre la carpeta desde Windows.' :
+                'Windows no pudo abrir el archivo. Revisa la aplicación predeterminada para ' + path.extname(target)));
+        });
     });
 }
 
@@ -152,7 +206,7 @@ function detectBrowser() {
 }
 
 function refreshCookies() {
-    if (process.env.CLINICAPC_SKIP_BROWSER_COOKIES === '1') return Promise.resolve(false);
+    if (process.env.YTBUTTONPRO_SKIP_BROWSER_COOKIES === '1') return Promise.resolve(false);
     return new Promise((resolve) => {
         const browser = detectBrowser();
         const tmpCookies = path.join(os.tmpdir(), 'yt-cookies-' + Date.now() + '.txt');
@@ -200,7 +254,9 @@ function buildArgs() {
 // onProgress({ percent, stage }) — percent 0..100
 function runYtdlp(args, onProgress) {
     return updater.run(() => new Promise((resolve, reject) => {
-        const child = spawn(YTDLP, ['--newline', ...args], { env: getEnv(), windowsHide: true });
+        const child = spawn(YTDLP, ['--newline', '--progress', '--progress-template',
+            'download:__CPC_PERCENT__%(progress._percent_str)s', '--progress-template',
+            'postprocess:__CPC_POST__', ...args], { env: getEnv(), windowsHide: true });
         let stderr = '';
         let outBuf = '';
         let maxPct = 0;
@@ -211,12 +267,12 @@ function runYtdlp(args, onProgress) {
 
         const handleLine = (line) => {
             if (line.startsWith('__CPC_PATH__')) { finalOutputPath = line.slice('__CPC_PATH__'.length).trim(); return; }
-            if (/^\[(Merger|ExtractAudio|EmbedThumbnail|Metadata|FixupM3u8|VideoConvertor|VideoRemuxer|VideoRecode)[^\]]*\]/.test(line)) {
+            if (line.startsWith('__CPC_POST__') || /^\[(Merger|ExtractAudio|EmbedThumbnail|Metadata|FixupM3u8|VideoConvertor|VideoRemuxer|VideoRecode)[^\]]*\]/.test(line)) {
                 if (!inPost) { inPost = true; emit({ percent: 92, stage: 'postproceso' }); }
                 return;
             }
-            const m = line.match(/^\[download\]\s+([\d.]+)%/);
-            if (m) {
+            const m = line.match(/^(?:__CPC_PERCENT__|\[download\])\s+([\d.]+)%/);
+            if (m && !inPost) {
                 const pct = parseFloat(m[1]);
                 if (pct > maxPct) maxPct = pct;
                 emit({ percent: Math.round(Math.min(90, maxPct * 0.9)), stage: 'descarga' });
@@ -230,12 +286,22 @@ function runYtdlp(args, onProgress) {
             outBuf = parts.pop();
             for (const ln of parts) handleLine(ln);
         });
-        child.stderr.on('data', d => { stderr += d.toString(); });
+        let errBuf = '';
+        child.stderr.setEncoding('utf8');
+        child.stderr.on('data', d => {
+            const lines = (errBuf + d).split(/\r?\n|\r/);
+            errBuf = lines.pop();
+            for (const line of lines) {
+                if (/^(?:__CPC_|\[download\])/.test(line)) handleLine(line);
+                else stderr += line + '\n';
+            }
+        });
         const killer = setTimeout(() => { try { child.kill(); } catch (_) {} }, 12 * 60 * 60 * 1000);
         child.on('error', e => { clearTimeout(killer); reject(e); });
         child.on('close', code => {
             clearTimeout(killer);
             if (outBuf) handleLine(outBuf);
+            if (errBuf) stderr += errBuf;
             if (code === 0) resolve(finalOutputPath);
             else reject(new Error(stderr.trim() || ('yt-dlp terminó con código ' + code)));
         });
@@ -400,7 +466,7 @@ async function dlAv1(url, outputDir, titleRaw, quality, onProgress, clip) {
 }
 
 
-process.title = 'Servidor de descarga YT';
+process.title = 'YTButton Pro';
 const { ToolsUpdater } = require('./tool-updater');
 const { createSubtitleHandler } = require('./subtitles');
 const updater = new ToolsUpdater({ root: BASE, dataDirectory: COOKIES_DIR,
@@ -415,7 +481,7 @@ function managedExecFile(args, options, callback) {
 const handleSubtitles = createSubtitleHandler({ exec: managedExecFile, buildArgs, base: BASE,
     getConfig: () => config.subtitles, resolveUnique: getUniqueFilePath });
 const installFiles = new Map([
-    ['/scripts/ClinicaPC-YouTube.user.js', ['ClinicaPC-YouTube.user.js', 'application/javascript; charset=utf-8']],
+    ['/scripts/YTButton-Pro.user.js', ['YTButton-Pro.user.js', 'application/javascript; charset=utf-8']],
     ['/instalar', ['instalar.html', 'text/html; charset=utf-8']],
     ['/', ['instalar.html', 'text/html; charset=utf-8']],
     ...['MP3', 'MP4', 'Subtitulos'].map(type => {
@@ -424,11 +490,17 @@ const installFiles = new Map([
     })
 ]);
 
+const downloadProgress = new Map();
 // ── Servidor ──────────────────────────────────────────────────────────────────
 http.createServer(async (req, res) => {
     cors(res);
     if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
     const u = new URL(req.url, 'http://localhost:' + PORT);
+    if (u.pathname === '/download/progress' && req.method === 'GET') {
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify(downloadProgress.get(u.searchParams.get('id')) || {}));
+        return;
+    }
 
     if (['/download', '/subtitles/list', '/subtitles/download', '/refresh-cookies'].includes(u.pathname)) {
         try {
@@ -471,7 +543,7 @@ http.createServer(async (req, res) => {
             const { action } = JSON.parse(body);
             if (!['choose', 'guide', 'extension', 'permissions', 'install', 'youtube'].includes(action)) throw new Error('Acción de instalación inválida');
             // El selector puede permanecer abierto mientras el usuario decide; no debe caducar ni bloquear el servidor.
-            const browser = spawn(path.join(BASE, 'Servidor de descarga YT.exe'), ['--browser-action', action], { detached: true, stdio: 'ignore' });
+            const browser = spawn(path.join(BASE, 'YTButton Pro.exe'), ['--browser-action', action], { detached: true, stdio: 'ignore' });
             browser.once('error', () => {
                 res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
                 res.end(JSON.stringify({ error: 'No se pudo abrir el navegador. Usa el acceso directo Instalar botones YouTube.' }));
@@ -495,7 +567,7 @@ http.createServer(async (req, res) => {
     // Ping
     if (u.pathname === '/ping') {
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ ok: true, version: APP_VERSION, subtitlesApi: 2, clipApi: 1, updatesApi: 1, app: 'ClinicaPC-Tools', pid: process.pid, base: BASE, updater: updater.state, hasCookies: hasCookies(), browser: detectBrowser() }));
+        res.end(JSON.stringify({ ok: true, version: APP_VERSION, subtitlesApi: 2, clipApi: 1, updatesApi: 1, app: 'YTButton Pro', pid: process.pid, base: BASE, updater: updater.state, hasCookies: hasCookies(), browser: detectBrowser() }));
         return;
     }
 
@@ -660,7 +732,13 @@ http.createServer(async (req, res) => {
                     'Cache-Control': 'no-cache',
                     'Connection': 'keep-alive'
                 });
-                const send = d => { try { res.write('data: ' + JSON.stringify(d) + '\n\n'); } catch (_) {} };
+                const id = typeof body.progressId === 'string' && /^[a-f0-9-]{36}$/i.test(body.progressId) ? body.progressId : null;
+                if (id) res.once('close', () => downloadProgress.delete(id));
+                const send = d => {
+                    if (id && !res.destroyed && ['info', 'progress'].includes(d.status)) downloadProgress.set(id, d);
+                    try { res.write('data: ' + JSON.stringify(d) + '\n\n'); } catch (_) {}
+                };
+                send({ status: 'info', message: 'Preparando descarga...' });
                 const onProgress = p => send({ status: 'progress', percent: p.percent, stage: p.stage });
 
                 const needRefresh = hasCookies() && (Date.now() - lastRefresh) > CACHE_TTL;
@@ -735,6 +813,7 @@ http.createServer(async (req, res) => {
 
     // ---------- ABRIR ARCHIVO / CARPETA ----------
     if ((u.pathname === '/open-file' || u.pathname === '/open-folder') && req.method === 'POST') {
+        req.setEncoding('utf8');
         let body = '';
         req.on('data', d => body += d);
         req.on('end', async () => {
@@ -746,9 +825,9 @@ http.createServer(async (req, res) => {
                     res.end(JSON.stringify({ error: 'Ruta inválida o fuera de las descargas' }));
                     return;
                 }
-                await openInExplorer(resolved, u.pathname === '/open-folder');
+                const background = await openInExplorer(resolved, u.pathname === '/open-folder');
                 res.writeHead(200, { 'Content-Type': 'application/json' });
-                res.end(JSON.stringify({ ok: true }));
+                res.end(JSON.stringify({ ok: true, background }));
             } catch (e) {
                 res.writeHead(500, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({ error: e.message }));
@@ -759,13 +838,13 @@ http.createServer(async (req, res) => {
 
     res.writeHead(404); res.end();
 }).listen(PORT, '127.0.0.1', () => {
-    console.log(`\n✅ ClinicaPC-Tools Server v${APP_VERSION} en http://127.0.0.1:${PORT}`);
+    console.log(`\n✅ YTButton Pro Server v${APP_VERSION} en http://127.0.0.1:${PORT}`);
     console.log(`   Browser : ${detectBrowser()}`);
     console.log(`   Cookies : ${hasCookies() ? '✅ OK' : '⏳ Pendiente'}`);
     console.log(`   Descargas MP4: ${config.mp4.downloadPath}`);
     console.log(`   Descargas MP3: ${config.mp3.downloadPath}`);
     console.log(`   Subtítulos : ${config.subtitles.downloadPath}\n`);
-    if (process.env.CLINICAPC_DISABLE_BACKGROUND !== '1') updater.start();
+    if (process.env.YTBUTTONPRO_DISABLE_BACKGROUND !== '1') updater.start();
 }).on('error', e => {
     console.error(e.code === 'EADDRINUSE' ? '\n⚠️ Puerto ya en uso' : `\n❌ ${e.message}`);
     process.exit(1);

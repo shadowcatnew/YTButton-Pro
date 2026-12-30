@@ -6,21 +6,21 @@ using System.Reflection;
 using System.Text;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Instalador ClinicaPC-Tools")]
-[assembly: AssemblyDescription("Instalador del Servidor de descarga YT y botones de Tampermonkey")]
+[assembly: AssemblyTitle("Instalador YTButton Pro")]
+[assembly: AssemblyDescription("Instalador del YTButton Pro y botones de Tampermonkey")]
 [assembly: AssemblyVersion("9.0.0.0")]
 
 internal static class Setup {
     [STAThread]
     private static int Main(string[] args) {
-        string temporary = Path.Combine(Path.GetTempPath(), "ClinicaPC-Setup-" + Guid.NewGuid().ToString("N"));
+        string temporary = Path.Combine(Path.GetTempPath(), "YTButtonPro-Setup-" + Guid.NewGuid().ToString("N"));
         bool extractOnly = args.Length == 2 && args[0] == "--extract-only";
         string target = extractOnly ? Path.GetFullPath(args[1]) : temporary;
         Form progress = null;
         try {
             if (!extractOnly) {
                 Application.EnableVisualStyles();
-                progress = new Form { Text = "Instalar ClinicaPC-Tools", Width = 480, Height = 145,
+                progress = new Form { Text = "Instalar YTButton Pro", Width = 480, Height = 145,
                     StartPosition = FormStartPosition.CenterScreen, FormBorderStyle = FormBorderStyle.FixedDialog,
                     MaximizeBox = false, MinimizeBox = false, ControlBox = false };
                 progress.Controls.Add(new Label { Text = "Preparando el servidor y los tres botones de YouTube…\nEsto puede tardar unos minutos.", Dock = DockStyle.Fill, Padding = new Padding(20) });
@@ -32,7 +32,7 @@ internal static class Setup {
                 using (var reader = new BinaryReader(input, Encoding.UTF8, true)) {
                     long offset = reader.ReadInt64();
                     string marker = Encoding.ASCII.GetString(reader.ReadBytes(16));
-                    if (marker != "CLINICAPC_ZIP_V1" || offset < 0 || offset >= input.Length - 24) throw new InvalidDataException("Instalador incompleto.");
+                    if (marker != "YTBUTTONP_ZIP_V1" || offset < 0 || offset >= input.Length - 24) throw new InvalidDataException("Instalador incompleto.");
                     input.Position = offset;
                     // ZipArchive necesita un flujo que empiece en cero, sin la cabecera EXE.
                     string zipFile = Path.Combine(temporary, "payload.zip");
@@ -65,7 +65,7 @@ internal static class Setup {
             start.UseShellExecute = false; start.CreateNoWindow = true;
             using (var installer = Process.Start(start)) { installer.WaitForExit(); return installer.ExitCode; }
         } catch (Exception e) {
-            MessageBox.Show(e.Message, "Instalador ClinicaPC-Tools", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(e.Message, "Instalador YTButton Pro", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         } finally {
             if (progress != null) progress.Dispose();

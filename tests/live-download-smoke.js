@@ -17,11 +17,11 @@ const results = [];
     const testCookies = path.join(dataDirectory, 'cookies.txt');
     if (process.argv.includes('--use-existing-session')) {
         fs.mkdirSync(dataDirectory, { recursive: true });
-        const source = path.join(process.env.LOCALAPPDATA, 'ClinicaPC-Tools', 'data', 'cookies.txt');
+        const source = path.join(process.env.LOCALAPPDATA, 'YTButton Pro', 'data', 'cookies.txt');
         fs.copyFileSync(source, testCookies);
     }
     const child = spawn(process.execPath, [path.join(root, 'server.js')], { windowsHide: true,
-        env: { ...process.env, CLINICAPC_PORT: String(port), CLINICAPC_DATA_DIR: path.join(output, 'data'), CLINICAPC_DISABLE_BACKGROUND: '1', CLINICAPC_SKIP_BROWSER_COOKIES: '1' } });
+        env: { ...process.env, YTBUTTONPRO_PORT: String(port), YTBUTTONPRO_DATA_DIR: path.join(output, 'data'), YTBUTTONPRO_DISABLE_BACKGROUND: '1', YTBUTTONPRO_SKIP_BROWSER_COOKIES: '1' } });
     child.stdout.on('data', () => {});
     child.stderr.on('data', data => process.stderr.write(data));
     const base = 'http://127.0.0.1:' + port;

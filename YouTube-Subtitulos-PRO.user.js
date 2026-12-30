@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         YouTube Subtítulos PRO (ClinicaPC-Tools)
-// @namespace    ClinicaPC-Tools
-// @version      9.0
+// @name         YouTube Subtítulos PRO (YTButton Pro)
+// @namespace    YTButton Pro
+// @version      10.0
 // @description  Botón amarillo SUBTÍTULOS: idiomas manuales/automáticos de YouTube y generación de SRT/VTT.
 // @match        https://*.youtube.com/*
 // @grant        GM_xmlhttpRequest
@@ -9,8 +9,8 @@
 // @connect      127.0.0.1
 // @run-at       document-idle
 // @noframes
-// @downloadURL  https://github.com/shadowcatnew/ClinicaPC-Tools/releases/latest/download/YouTube-Subtitulos-PRO.user.js
-// @updateURL    https://github.com/shadowcatnew/ClinicaPC-Tools/releases/latest/download/YouTube-Subtitulos-PRO.user.js
+// @downloadURL  https://github.com/shadowcatnew/YTButton-Pro/releases/latest/download/YouTube-Subtitulos-PRO.user.js
+// @updateURL    https://github.com/shadowcatnew/YTButton-Pro/releases/latest/download/YouTube-Subtitulos-PRO.user.js
 // ==/UserScript==
 
 (() => {
@@ -188,7 +188,7 @@
                     resolve(data);
                 } catch (e) { reject(e); }
             },
-            onerror: () => reject(new Error('Servidor no disponible. Abre «Servidor de descarga YT» en tu PC.')),
+            onerror: () => reject(new Error('Servidor no disponible. Abre «YTButton Pro» en tu PC.')),
             ontimeout: () => reject(new Error('Se agotó el tiempo de espera; vuelve a intentarlo.'))
         }));
     }

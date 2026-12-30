@@ -38,11 +38,11 @@ function Write-State([string]$phase, [string]$message) {
     Move-Item -LiteralPath $temporary -Destination $statePath -Force
 }
 function Start-Server {
-    $env:CLINICAPC_DATA_DIR = $DataDirectory
-    Start-Process -FilePath (Join-Path $Root 'Servidor de descarga YT.exe') -WorkingDirectory $Root -WindowStyle Hidden | Out-Null
+    $env:YTBUTTONPRO_DATA_DIR = $DataDirectory
+    Start-Process -FilePath (Join-Path $Root 'YTButton Pro.exe') -WorkingDirectory $Root -WindowStyle Hidden | Out-Null
 }
 function Stop-OwnServer {
-    $executables = @((Join-Path $Root 'Servidor de descarga YT.exe'), (Join-Path $Root 'node\node.exe'))
+    $executables = @((Join-Path $Root 'YTButton Pro.exe'), (Join-Path $Root 'node\node.exe'))
     Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $executables -contains $_.ExecutablePath } |
         ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
     Start-Sleep -Milliseconds 400
@@ -84,12 +84,12 @@ try {
     # El servidor nuevo sigue bloqueando otras actualizaciones hasta terminar esta verificación.
     Write-State 'applying' $null
     Start-Server
-    $port = if ($env:CLINICAPC_PORT) { [int]$env:CLINICAPC_PORT } else { 9876 }
+    $port = if ($env:YTBUTTONPRO_PORT) { [int]$env:YTBUTTONPRO_PORT } else { 9876 }
     $ready = $false
     for ($i = 0; $i -lt 50; $i++) {
         try {
             $ping = Invoke-RestMethod ('http://127.0.0.1:{0}/ping' -f $port) -TimeoutSec 1
-            if ($ping.app -eq 'ClinicaPC-Tools' -and $ping.base.TrimEnd('\') -eq $Root -and $ping.version -eq $plan.expectedVersion) { $ready = $true; break }
+            if ($ping.app -eq 'YTButton Pro' -and $ping.base.TrimEnd('\') -eq $Root -and $ping.version -eq $plan.expectedVersion) { $ready = $true; break }
         } catch { }
         Start-Sleep -Milliseconds 200
     }

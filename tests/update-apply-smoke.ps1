@@ -12,7 +12,7 @@ function Wait-Server([string]$version, [int]$oldPid = 0, [int]$attempts = 130) {
     for ($i = 0; $i -lt $attempts; $i++) {
         try {
             $ping = Invoke-RestMethod ('http://127.0.0.1:{0}/ping' -f $port) -TimeoutSec 1
-            if ($ping.app -eq 'ClinicaPC-Tools' -and $ping.base -eq $install -and $ping.version -eq $version -and (!$oldPid -or $ping.pid -ne $oldPid)) {
+            if ($ping.app -eq 'YTButton Pro' -and $ping.base -eq $install -and $ping.version -eq $version -and (!$oldPid -or $ping.pid -ne $oldPid)) {
                 $status = Invoke-RestMethod ('http://127.0.0.1:{0}/updates/status' -f $port) -TimeoutSec 1
                 if ($status.phase -ne 'applying') { return $ping }
             }
@@ -32,8 +32,8 @@ function Stage-Plan([string]$version, [switch]$Broken) {
     [IO.File]::WriteAllText((Join-Path $files 'server.js'), $source, (New-Object Text.UTF8Encoding($false)))
     [IO.File]::WriteAllText((Join-Path $files 'release.json'), ('{"version":"' + $version + '"}'), (New-Object Text.UTF8Encoding($false)))
     Copy-Item -LiteralPath (Join-Path $install 'node\node.exe') -Destination (Join-Path $files 'node\node.exe')
-    Copy-Item -LiteralPath (Join-Path $install 'Servidor de descarga YT.exe') -Destination (Join-Path $files 'Servidor de descarga YT.exe')
-    $entries = @('server.js','release.json','node/node.exe','Servidor de descarga YT.exe') | ForEach-Object {
+    Copy-Item -LiteralPath (Join-Path $install 'YTButton Pro.exe') -Destination (Join-Path $files 'YTButton Pro.exe')
+    $entries = @('server.js','release.json','node/node.exe','YTButton Pro.exe') | ForEach-Object {
         @{ path = $_; sha256 = (Get-FileHash -LiteralPath (Join-Path $files $_) -Algorithm SHA256).Hash.ToLowerInvariant() }
     }
     $plan = @{ schema = 1; root = $install; work = $job; expectedVersion = $version; entries = @($entries); tools = @('application','node') }
@@ -41,13 +41,13 @@ function Stage-Plan([string]$version, [switch]$Broken) {
 }
 try {
     New-Item -ItemType Directory -Path $work -Force | Out-Null
-    $process = Start-Process -FilePath (Join-Path $root 'dist\ClinicaPC-Tools-Setup.exe') -ArgumentList ('--extract-only "{0}"' -f $package) -WindowStyle Hidden -PassThru -Wait
+    $process = Start-Process -FilePath (Join-Path $root 'dist\YTButton-Pro-Setup.exe') -ArgumentList ('--extract-only "{0}"' -f $package) -WindowStyle Hidden -PassThru -Wait
     if ($process.ExitCode) { throw 'No se pudo extraer el instalador.' }
     & $powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $package 'Instalar.ps1') -InstallDir $install -NoStart -NoShortcuts -Quiet
     if ($LASTEXITCODE) { throw 'Falló la instalación aislada.' }
-    $env:CLINICAPC_DATA_DIR = $data; $env:CLINICAPC_PORT = [string]$port; $env:CLINICAPC_DISABLE_BACKGROUND = '1'
+    $env:YTBUTTONPRO_DATA_DIR = $data; $env:YTBUTTONPRO_PORT = [string]$port; $env:YTBUTTONPRO_DISABLE_BACKGROUND = '1'
     [IO.File]::WriteAllText((Join-Path $data 'config-personal.txt'), 'conservar')
-    Start-Process -FilePath (Join-Path $install 'Servidor de descarga YT.exe') -WindowStyle Hidden -WorkingDirectory $install | Out-Null
+    Start-Process -FilePath (Join-Path $install 'YTButton Pro.exe') -WindowStyle Hidden -WorkingDirectory $install | Out-Null
     $before = Wait-Server $originalVersion
     $targetVersion = $originalVersion + '.1'
     Stage-Plan $targetVersion
@@ -64,11 +64,11 @@ try {
     if ([IO.File]::ReadAllText((Join-Path $data 'config-personal.txt')) -ne 'conservar') { throw 'Cambió un dato personal durante la recuperación.' }
     Write-Output 'OK: una versión que falla al arrancar se revierte automáticamente y vuelve a iniciar la versión anterior.'
 } finally {
-    $executables = @((Join-Path $install 'node\node.exe'), (Join-Path $install 'Servidor de descarga YT.exe'))
+    $executables = @((Join-Path $install 'node\node.exe'), (Join-Path $install 'YTButton Pro.exe'))
     Get-CimInstance Win32_Process | Where-Object { ($_.ExecutablePath -and $executables -contains $_.ExecutablePath) -or
         ($_.Name -eq 'powershell.exe' -and $_.CommandLine -and $_.CommandLine.Contains((Join-Path $data 'updates\Apply-Updates.ps1'))) } |
         ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-    Remove-Item Env:\CLINICAPC_DATA_DIR, Env:\CLINICAPC_PORT, Env:\CLINICAPC_DISABLE_BACKGROUND -ErrorAction SilentlyContinue
+    Remove-Item Env:\YTBUTTONPRO_DATA_DIR, Env:\YTBUTTONPRO_PORT, Env:\YTBUTTONPRO_DISABLE_BACKGROUND -ErrorAction SilentlyContinue
     $resolved = [IO.Path]::GetFullPath($work)
     if ($resolved.StartsWith($testRoot + '\', [StringComparison]::OrdinalIgnoreCase) -and (Test-Path -LiteralPath $resolved)) { Remove-Item -LiteralPath $resolved -Recurse -Force }
 }

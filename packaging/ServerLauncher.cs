@@ -6,9 +6,9 @@ using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Servidor de descarga YT")]
-[assembly: AssemblyDescription("Servidor de descarga YT")]
-[assembly: AssemblyProduct("ClinicaPC-Tools")]
+[assembly: AssemblyTitle("YTButton Pro")]
+[assembly: AssemblyDescription("YTButton Pro")]
+[assembly: AssemblyProduct("YTButton Pro")]
 [assembly: AssemblyVersion("9.0.0.0")]
 
 internal static class ServerLauncher {
@@ -22,13 +22,13 @@ internal static class ServerLauncher {
             } catch (Exception error) { MessageBox.Show(error.Message, "Configuración del navegador"); return 1; }
         }
         string root = AppDomain.CurrentDomain.BaseDirectory;
-        string data = Environment.GetEnvironmentVariable("CLINICAPC_DATA_DIR") ??
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ClinicaPC-Tools", "data");
+        string data = Environment.GetEnvironmentVariable("YTBUTTONPRO_DATA_DIR") ??
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YTButton Pro", "data");
         Directory.CreateDirectory(data);
         bool created;
         string key = System.Security.Principal.WindowsIdentity.GetCurrent().User.Value + "-" +
-            (Environment.GetEnvironmentVariable("CLINICAPC_PORT") ?? "9876");
-        using (var mutex = new Mutex(true, @"Local\ClinicaPC-ServidorYT-" + key, out created)) {
+            (Environment.GetEnvironmentVariable("YTBUTTONPRO_PORT") ?? "9876");
+        using (var mutex = new Mutex(true, @"Local\YTButtonPro-ServidorYT-" + key, out created)) {
             bool open = Array.IndexOf(args, "--instalar-botones") >= 0;
             bool chooseBrowser = Array.IndexOf(args, "--elegir-navegador") >= 0;
             if (!created) {
@@ -59,7 +59,7 @@ internal static class ServerLauncher {
                             for (int i = 0; i < 50; i++) {
                                 try {
                                     using (var client = new WebClient()) {
-                                        if (client.DownloadString("http://127.0.0.1:9876/ping").Contains("ClinicaPC-Tools")) break;
+                                        if (client.DownloadString("http://127.0.0.1:9876/ping").Contains("YTButton Pro")) break;
                                     }
                                 } catch { }
                                 Thread.Sleep(100);
@@ -81,7 +81,7 @@ internal static class ServerLauncher {
                 }
             } catch (Exception e) {
                 File.AppendAllText(Path.Combine(data, "lanzador.log"), DateTime.Now.ToString("s") + " " + e + Environment.NewLine);
-                if (open) MessageBox.Show(e.Message, "Servidor de descarga YT", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                if (open) MessageBox.Show(e.Message, "YTButton Pro", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 1;
             } finally { mutex.ReleaseMutex(); }
         }

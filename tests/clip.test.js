@@ -22,15 +22,27 @@ for (const type of ['mp3', 'mp4']) test(type + ': descarga el rango elegido y re
     const dom = createDOM(), calls = [];
     const player = dom.document.body.appendChild(new dom.Element('video')); player.duration = 90; player.currentTime = 12.5;
     dom.selectors.set('video', [player]);
-    let clipApi = 1;
+    let clipApi = 1, poll, pending, percent = 24;
     const context = {
         ...dom, ReadableStream, Response, TextEncoder, TextDecoder, DOMException, URLSearchParams, AbortSignal, Event,
         console: { log() {}, warn() {}, error() {} }, window: { ytInitialPlayerResponse: { streamingData: { formats: [{ height: 144 }] } } },
         location: { hostname: 'www.youtube.com', pathname: '/watch', search: '?v=0e3GPea1Tyg' },
-        localStorage: { setItem() {}, getItem() { return null; } }, setInterval() {}, setTimeout() {},
+        crypto: require('node:crypto').webcrypto,
+        localStorage: { setItem() {}, getItem() { return null; } },
+        setInterval(fn, ms) { if (ms === 500) { poll = fn; return 42; } },
+        clearInterval(id) { if (id === 42) poll = null; }, setTimeout() {},
         GM_xmlhttpRequest(request) {
             calls.push(request);
+            if (request.url.endsWith('/open-folder')) {
+                queueMicrotask(() => request.onload({status:200, responseText:'{"ok":true,"background":true}'}));
+                return { abort() {} };
+            }
             if (request.url.includes('/config')) return { abort() {} };
+            if (request.url.includes('/download/progress?')) {
+                queueMicrotask(() => request.onload({status:200, responseText: JSON.stringify({status:'progress', percent})}));
+                return { abort() {} };
+            }
+            if (pending && request.url.endsWith('/download')) { pending = request; return { abort() {} }; }
             const responseText = request.url.endsWith('/ping') ? JSON.stringify({ clipApi }) : 'data: {"status":"done","title":"Recorte.mp3","path":"C:/Downloads/Recorte.mp3"}\n\n';
             queueMicrotask(() => request.onload({ status: 200, responseText })); return { abort() {} };
         }
@@ -46,6 +58,10 @@ for (const type of ['mp3', 'mp4']) test(type + ': descarga el rango elegido y re
     const downloads = () => calls.filter(call => call.url.endsWith('/download'));
     assert.deepEqual(JSON.parse(downloads()[0].data).clip, { start: 5, end: 10 });
     assert.equal(get('status').textContent, 'Recorte.mp3 guardado');
+    await get('open-folder').click();
+    assert.ok(calls.at(-1).url.endsWith('/open-folder'));
+    assert.equal(JSON.parse(calls.at(-1).data).path, 'C:/Downloads/Recorte.mp3');
+    assert.match(get('status').textContent, /Alt \+ Tab/);
     assert.equal(dom.walk(get('panel'), node => node.textContent === 'Abrir archivo').textContent, 'Abrir archivo');
     get('clip-end').value = '00:01'; await get('dl-btn').click(); assert.equal(downloads().length, 1);
     assert.match(get('status').textContent, /final del recorte/);
@@ -55,5 +71,18 @@ for (const type of ['mp3', 'mp4']) test(type + ': descarga el rango elegido y re
     assert.match(get('status').textContent, /Actualiza y reinicia/);
     context.location.search = '?v=jNQXAC9IVRw'; await get('pro-btn').click(); assert.equal(get('clip-enabled').checked, false);
     await get('dl-btn').click(); assert.equal(JSON.parse(downloads()[1].data).clip, null);
+    pending = true;
+    const buffered = get('dl-btn').click();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.ok(JSON.parse(pending.data).progressId);
+    await poll();
+    assert.equal(get('bar').style.width, '24%');
+    percent = 67;
+    await poll();
+    assert.equal(get('bar').style.width, '67%');
+    pending.onload({status:200, responseText:'data: {"status":"done","title":"Prueba","path":"C:/Downloads/Prueba.mp4"}\n\n'});
+    await buffered;
+    assert.equal(get('bar').style.width, '100%');
+    assert.equal(poll, null);
     assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'YouTube-' + type.toUpperCase() + '-PRO.user.js'), 'utf8'), /�/);
 });

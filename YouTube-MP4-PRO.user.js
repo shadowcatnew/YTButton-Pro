@@ -1,14 +1,14 @@
 // ==UserScript==
-// @name         YouTube MP4 PRO (ClinicaPC-Tools)
+// @name         YouTube MP4 PRO (YTButton Pro)
 // @match        *://*.youtube.com/*
 // @grant        GM_cookie
 // @grant        GM_xmlhttpRequest
 // @connect      127.0.0.1
 // @noframes
-// @version      9.0
+// @version      10.0
 // @description  Descarga MP4/MOV/MKV/WEBM/AV1 - con selector de calidad, formato, configuración independiente, progreso real y abrir archivo/carpeta
-// @downloadURL  https://github.com/shadowcatnew/ClinicaPC-Tools/releases/latest/download/YouTube-MP4-PRO.user.js
-// @updateURL    https://github.com/shadowcatnew/ClinicaPC-Tools/releases/latest/download/YouTube-MP4-PRO.user.js
+// @downloadURL  https://github.com/shadowcatnew/YTButton-Pro/releases/latest/download/YouTube-MP4-PRO.user.js
+// @updateURL    https://github.com/shadowcatnew/YTButton-Pro/releases/latest/download/YouTube-MP4-PRO.user.js
 // ==/UserScript==
 
 (function() {
@@ -553,7 +553,15 @@ return module.exports; })();
         const bar = document.getElementById('mp4-bar');
         if (status) status.textContent = text;
         if (bar) {
-            bar.style.width = currentPercent + '%';
+            const waiting = !currentPercent && /^(Solicitando|Preparando|Verificando|Descargando|Renovando)/.test(text);
+            if (!waiting && bar.busyAnimation) {
+                bar.busyAnimation.cancel();
+                bar.busyAnimation = null;
+            }
+            if (waiting && !bar.busyAnimation) bar.busyAnimation = bar.animate?.(
+                [{transform:'translateX(0)'}, {transform:'translateX(230%)'}],
+                {duration:1000, direction:'alternate', iterations:Infinity});
+            bar.style.width = waiting ? '30%' : currentPercent + '%';
             bar.style.background = currentPercent === 100 ? '#00c853' : userConfig.buttonColor;
         }
         if (currentPercent === 100) setTimeout(() => hideProgress(), 300000);
@@ -584,18 +592,24 @@ return module.exports; })();
 
     async function openDownloaded(which) {
         if (!lastDownloadPath) return;
+        const target = lastDownloadPath;
+        const folder = which === 'folder';
+        if (folder) updateProgress('Abriendo carpeta...', currentPercent);
         try {
             const res = await fetch(SERVER + (which === 'file' ? '/open-file' : '/open-folder'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ path: lastDownloadPath })
+                body: JSON.stringify({ path: target })
             });
             const data = await res.json().catch(() => ({}));
+            if (target !== lastDownloadPath) return;
             if (!data.ok) {
                 updateProgress('No se pudo abrir: ' + (data.error || 'ruta no permitida'), currentPercent);
+            } else if (folder) {
+                updateProgress(data.background ? 'Archivo seleccionado. Cambia al Explorador con Alt + Tab.' : 'Carpeta abierta · ' + target.split(/[\\/]/).pop(), currentPercent);
             }
         } catch (e) {
-            updateProgress('Error al abrir: ' + e.message, currentPercent);
+            if (target === lastDownloadPath) updateProgress('Error al abrir: ' + e.message, currentPercent);
         }
     }
 
@@ -1048,16 +1062,34 @@ return module.exports; })();
         const videoUrl = 'https://www.youtube.com/watch?v=' + videoId;
         hideOpenButtons();
         updateProgress('Solicitando descarga...', 0);
+        let timer, finished = false, polling = false;
+        const progressId = globalThis.crypto?.randomUUID?.();
+        function renderProgress(data) {
+            if (finished) return;
+            if (data.status === 'progress' && data.percent >= currentPercent) {
+                const label = data.stage === 'postproceso' ? 'Procesando' : 'Descargando';
+                updateProgress(label + ' ' + data.percent + '%', data.percent);
+            } else if (data.status === 'info' && !currentPercent) updateProgress(data.message, 0);
+        }
         try {
             const clip = readClipSelection('mp4');
             if (clip) {
                 const ping = await (await fetch(SERVER + '/ping', { signal: AbortSignal.timeout(3000) })).json();
                 if (ping.clipApi !== 1) throw new Error('Actualiza y reinicia el servidor para descargar recortes.');
             }
+            if (progressId) timer = setInterval(async () => {
+                if (polling || finished) return;
+                polling = true;
+                try {
+                    const response = await fetch(SERVER + '/download/progress?id=' + progressId, { signal: AbortSignal.timeout(3000) });
+                    if (response.ok) renderProgress(await response.json());
+                } catch (_) { /* El flujo principal sigue activo. */ }
+                finally { polling = false; }
+            }, 500);
             const res = await fetch(SERVER + '/download', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ videoUrl, format: 'mp4', videoContainer: container, quality, type: 'mp4', clip })
+                body: JSON.stringify({ videoUrl, format: 'mp4', videoContainer: container, quality, type: 'mp4', clip, progressId })
             });
             if (!res.ok) { const data = await res.json(); throw new Error(data.error || 'HTTP ' + res.status); }
             const reader = res.body.getReader();
@@ -1073,15 +1105,14 @@ return module.exports; })();
                     if (!line.startsWith('data:')) continue;
                     try {
                         const data = JSON.parse(line.slice(5).trim());
-                        if (data.status === 'progress') {
-                            const label = data.stage === 'postproceso' ? 'Procesando' : 'Descargando';
-                            updateProgress(`${label} ${data.percent}%`, data.percent);
-                        } else if (data.status === 'info') {
-                            updateProgress(data.message, currentPercent);
+                        if (data.status === 'progress' || data.status === 'info') {
+                            renderProgress(data);
                         } else if (data.status === 'done') {
+                            finished = true;
                             updateProgress(`${data.title} guardado`, 100);
                             showOpenButtons(data.path || '');
                         } else if (data.status === 'error') {
+                            finished = true;
                             if (data.hint === 'NEED_MANUAL') {
                                 updateProgress('Se requieren cookies. Confirma que no eres un robot.', 0);
                                 showPanel('captcha');
@@ -1093,6 +1124,9 @@ return module.exports; })();
             }
         } catch (err) {
             updateProgress('Error: ' + err.message, 0);
+        } finally {
+            finished = true;
+            if (timer !== undefined) clearInterval(timer);
         }
     }
 

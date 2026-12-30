@@ -7,7 +7,7 @@ const { BINARIES } = require('../tool-updater');
 const root = path.resolve(__dirname, '..'), work = path.join(root, '.runtime-downloads');
 (async () => {
     fs.mkdirSync(work, { recursive: true });
-    const io = new UpdateIO(root), providers = await catalog(io, 'shadowcatnew/ClinicaPC-Tools'), tools = [];
+    const io = new UpdateIO(root), providers = await catalog(io, 'shadowcatnew/YTButton-Pro'), tools = [];
     for (const id of ['node', 'deno', 'ytdlp', 'ffmpeg']) {
         const candidate = await providers[id]();
         const archive = path.join(work, id + (candidate.direct ? '.exe' : '.zip'));

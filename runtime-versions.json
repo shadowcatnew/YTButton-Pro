@@ -1,22 +1,22 @@
 {
-  "checkedAt": "2026-12-12",
+  "checkedAt": "2026-12-22",
   "tools": [
     {
-      "sha256": "0F5ADBD4CE3862A1E2105A32F0EEEF8343CE57292547CA2E41B2F82FFB86DC73",
-      "source": "https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip",
-      "version": "26.15.0",
+      "sha256": "B1ACE379282A421FDD144E7B4B6870BEC23DABA268F8919E3405B307D7C5500E",
+      "source": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip",
+      "version": "26.15.1",
       "file": "node/node.exe"
     },
     {
-      "sha256": "0C4AF03C7512CD49FB3133539A75D4DF13359EA4DC60FBF0029C8303EC061B88",
-      "source": "https://github.com/denoland/deno/releases/tag/v2.9.9",
-      "version": "2.9.9",
+      "sha256": "428008EA031E5DE664A50D321E1F628BDE45D6D40D333E861868B1AF412340B2",
+      "source": "https://github.com/denoland/deno/releases/download/v2.9.10/deno-x86_64-pc-windows-msvc.zip",
+      "version": "2.9.10",
       "file": "deno.exe"
     },
     {
-      "sha256": "AC8ABEF21E2C2A6A341CFF7969B05497AAD40390B22BEB5AB1BD1CDCF8792DF5",
-      "source": "https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.06",
-      "version": "2026.12.06",
+      "sha256": "4ECF269CF8D492DF9A1E5C8B52658A2B531BB18CB7739045229707FA3D8C76B6",
+      "source": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp.exe",
+      "version": "2026.12.12",
       "file": "yt-dlp.exe"
     },
     {

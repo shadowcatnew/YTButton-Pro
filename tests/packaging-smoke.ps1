@@ -10,7 +10,7 @@ New-Item -ItemType Directory -Path $work -Force | Out-Null
 $launcher = $null
 $childPid = $null
 try {
-    $setup = Join-Path $root 'dist\ClinicaPC-Tools-Setup.exe'
+    $setup = Join-Path $root 'dist\YTButton-Pro-Setup.exe'
     $unpacker = Start-Process -FilePath $setup -ArgumentList ('--extract-only "{0}"' -f $extract) -WindowStyle Hidden -PassThru -Wait
     if ($unpacker.ExitCode -ne 0) { throw "Falló la extracción del instalador: $($unpacker.ExitCode)" }
     $manifest = Get-Content -LiteralPath (Join-Path $extract 'manifest.json') -Raw | ConvertFrom-Json
@@ -32,30 +32,30 @@ try {
     $browserFile = Join-Path $data 'browser.json'
     $browserPreference = @{ id = 'opera'; name = 'Opera'; executable = (Join-Path $install 'node\node.exe') } | ConvertTo-Json
     [IO.File]::WriteAllText($browserFile, $browserPreference, (New-Object Text.UTF8Encoding($false)))
-    $env:CLINICAPC_DATA_DIR = $data
-    $env:CLINICAPC_PORT = '19876'
-    $env:CLINICAPC_DISABLE_BACKGROUND = '1'
-    $launcher = Start-Process -FilePath (Join-Path $install 'Servidor de descarga YT.exe') -WorkingDirectory $install -WindowStyle Hidden -PassThru
+    $env:YTBUTTONPRO_DATA_DIR = $data
+    $env:YTBUTTONPRO_PORT = '19876'
+    $env:YTBUTTONPRO_DISABLE_BACKGROUND = '1'
+    $launcher = Start-Process -FilePath (Join-Path $install 'YTButton Pro.exe') -WorkingDirectory $install -WindowStyle Hidden -PassThru
     $ready = $false
     for ($i = 0; $i -lt 60; $i++) {
         try {
             $ping = Invoke-RestMethod 'http://127.0.0.1:19876/ping' -TimeoutSec 1
-            if ($ping.base -eq $install -and $ping.app -eq 'ClinicaPC-Tools') { $ready = $true; $childPid = $ping.pid; break }
+            if ($ping.base -eq $install -and $ping.app -eq 'YTButton Pro') { $ready = $true; $childPid = $ping.pid; break }
         } catch { }
         Start-Sleep -Milliseconds 100
     }
     if (-not $ready) { throw 'El lanzador no inició el servidor instalado.' }
     $launcher.Refresh()
-    if ($launcher.HasExited -or $launcher.MainWindowHandle -ne 0 -or $launcher.ProcessName -ne 'Servidor de descarga YT') {
+    if ($launcher.HasExited -or $launcher.MainWindowHandle -ne 0 -or $launcher.ProcessName -ne 'YTButton Pro') {
         throw 'El lanzador no permanece silencioso con el nombre solicitado.'
     }
-    $description = (Get-Item -LiteralPath (Join-Path $install 'Servidor de descarga YT.exe')).VersionInfo.FileDescription
-    if ($description -ne 'Servidor de descarga YT') { throw 'Descripción de proceso incorrecta.' }
-    $second = Start-Process -FilePath (Join-Path $install 'Servidor de descarga YT.exe') -WindowStyle Hidden -PassThru -Wait
+    $description = (Get-Item -LiteralPath (Join-Path $install 'YTButton Pro.exe')).VersionInfo.FileDescription
+    if ($description -ne 'YTButton Pro') { throw 'Descripción de proceso incorrecta.' }
+    $second = Start-Process -FilePath (Join-Path $install 'YTButton Pro.exe') -WindowStyle Hidden -PassThru -Wait
     if ($second.ExitCode -ne 0) { throw 'Falló la protección contra inicio duplicado.' }
     $html = Invoke-WebRequest 'http://127.0.0.1:19876/instalar' -UseBasicParsing
     if ($html.StatusCode -ne 200 -or $html.Content -notmatch 'Instalar los 3 botones juntos') { throw 'La guía no ofrece la instalación simplificada.' }
-    $suite = Invoke-WebRequest 'http://127.0.0.1:19876/scripts/ClinicaPC-YouTube.user.js' -UseBasicParsing
+    $suite = Invoke-WebRequest 'http://127.0.0.1:19876/scripts/YTButton-Pro.user.js' -UseBasicParsing
     foreach ($id in @('mp3-pro-btn','mp4-pro-btn','subtitles-pro-btn')) { if ($suite.Content -notmatch $id) { throw "Falta un botón en el complemento único: $id" } }
     $currentVersion = (Get-Content -LiteralPath (Join-Path $extract 'release.json') -Raw | ConvertFrom-Json).version
     if ($suite.Content -notmatch ('@version\s+' + [regex]::Escape($currentVersion))) { throw 'El complemento no tiene la versión actual.' }
@@ -75,7 +75,7 @@ try {
 } finally {
     if ($launcher -and -not $launcher.HasExited) { Stop-Process -Id $launcher.Id -Force -ErrorAction SilentlyContinue }
     if ($childPid) { Stop-Process -Id $childPid -Force -ErrorAction SilentlyContinue }
-    Remove-Item Env:\CLINICAPC_DATA_DIR, Env:\CLINICAPC_PORT, Env:\CLINICAPC_DISABLE_BACKGROUND -ErrorAction SilentlyContinue
+    Remove-Item Env:\YTBUTTONPRO_DATA_DIR, Env:\YTBUTTONPRO_PORT, Env:\YTBUTTONPRO_DISABLE_BACKGROUND -ErrorAction SilentlyContinue
     $resolved = [IO.Path]::GetFullPath($work)
     if ($resolved.StartsWith($testRoot + '\', [StringComparison]::OrdinalIgnoreCase) -and (Test-Path -LiteralPath $resolved)) {
         Remove-Item -LiteralPath $resolved -Recurse -Force

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { createDOM } = require('./toolbar-dom');
-const suite = fs.readFileSync(path.join(__dirname, '..', 'ClinicaPC-YouTube.user.js'), 'utf8');
+const suite = fs.readFileSync(path.join(__dirname, '..', 'YTButton-Pro.user.js'), 'utf8');
 function page() {
     const dom = createDOM(), intervals = [], timeouts = [], observers = [];
     const context = {

@@ -41,12 +41,12 @@ test('una sola instalación del complemento crea AUDIO, VIDEO y SUBTÍTULOS sin 
 });
 
 test('el complemento único confirma su instalación en la guía sin ejecutar los paneles de YouTube', () => {
-    const source = fs.readFileSync(path.join(__dirname, '..', 'ClinicaPC-YouTube.user.js'), 'utf8');
+    const source = fs.readFileSync(path.join(__dirname, '..', 'YTButton-Pro.user.js'), 'utf8');
     let installed;
     vm.runInNewContext(source, { location: { hostname: '127.0.0.1', pathname: '/instalar' }, document: {
         documentElement: { setAttribute(key, value) { installed = { key, value }; } }
     } });
-    assert.deepEqual(installed, { key: 'data-clinicapc-suite', value: require('../release.json').version });
+    assert.deepEqual(installed, { key: 'data-ytbuttonpro-suite', value: require('../release.json').version });
 });
 
 for (const type of ['MP3', 'MP4']) {

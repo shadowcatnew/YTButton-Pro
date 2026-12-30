@@ -1,14 +1,14 @@
 <div align="center">
 
-# ClinicaPC Tools
+# YTButton Pro
 
 **Descarga audio, vídeo y subtítulos desde YouTube en Windows.**
 
-[![Descargar para Windows x64](https://img.shields.io/badge/Descargar_para_Windows-x64-7c3aed?style=for-the-badge)](https://github.com/shadowcatnew/ClinicaPC-Tools/releases/latest/download/ClinicaPC-Tools-Setup.exe)
-[![Última versión](https://img.shields.io/github/v/release/shadowcatnew/ClinicaPC-Tools?label=Versi%C3%B3n&style=for-the-badge&color=087f85)](https://github.com/shadowcatnew/ClinicaPC-Tools/releases/latest)
-[![Estrellas](https://img.shields.io/github/stars/shadowcatnew/ClinicaPC-Tools?style=for-the-badge&color=f5ba37)](https://github.com/shadowcatnew/ClinicaPC-Tools/stargazers)
+[![Descargar para Windows x64](https://img.shields.io/badge/Descargar_para_Windows-x64-7c3aed?style=for-the-badge)](https://github.com/shadowcatnew/YTButton-Pro/releases/latest/download/YTButton-Pro-Setup.exe)
+[![Última versión](https://img.shields.io/github/v/release/shadowcatnew/YTButton-Pro?label=Versi%C3%B3n&style=for-the-badge&color=087f85)](https://github.com/shadowcatnew/YTButton-Pro/releases/latest)
+[![Estrellas](https://img.shields.io/github/stars/shadowcatnew/YTButton-Pro?style=for-the-badge&color=f5ba37)](https://github.com/shadowcatnew/YTButton-Pro/stargazers)
 
-[Guía completa](LEEME.md) · [Novedades y sumas SHA-256](https://github.com/shadowcatnew/ClinicaPC-Tools/releases) · [Informar de un problema](https://github.com/shadowcatnew/ClinicaPC-Tools/issues)
+[Guía completa](LEEME.md) · [Novedades y sumas SHA-256](https://github.com/shadowcatnew/YTButton-Pro/releases) · [Informar de un problema](https://github.com/shadowcatnew/YTButton-Pro/issues)
 
 </div>
 
@@ -26,9 +26,11 @@ Cada botón recuerda su propia carpeta de descarga. Puedes cambiarla desde el en
 
 ## Instalación en Windows 10 y 11
 
-1. **[Descarga el instalador de 64 bits](https://github.com/shadowcatnew/ClinicaPC-Tools/releases/latest/download/ClinicaPC-Tools-Setup.exe)** y elige Opera, Opera GX, Chrome, Edge o Firefox.
+**Si vienes de la versión 9**, ejecuta el nuevo instalador una vez. Conserva tus preferencias, navegador y sesión en este equipo. Desactiva los scripts anteriores en Tampermonkey antes de instalar el complemento de YTButton Pro.
+
+1. **[Descarga el instalador de 64 bits](https://github.com/shadowcatnew/YTButton-Pro/releases/latest/download/YTButton-Pro-Setup.exe)** y elige Opera, Opera GX, Chrome, Edge o Firefox.
 2. **Instala Tampermonkey** desde la tienda que abre el asistente. Activa los permisos que indique la guía.
-3. **Instala los tres botones juntos** con el script de ClinicaPC. Confirma la instalación en Tampermonkey y recarga YouTube.
+3. **Instala los tres botones juntos** con el script de YTButtonPro. Confirma la instalación en Tampermonkey y recarga YouTube.
 
 > Si ya usas el script combinado, deja desactivados los tres scripts individuales para evitar duplicados.
 
@@ -37,7 +39,7 @@ Cada botón recuerda su propia carpeta de descarga. Puedes cambiarla desde el en
 <details>
 <summary><strong>¿Tengo que abrir el servidor cada vez?</strong></summary>
 
-Se inicia al entrar en Windows. En el Administrador de tareas aparece como **Servidor de descarga YT**. Con el servidor activo puedes [abrir la guía local](http://127.0.0.1:9876/instalar).
+Se inicia al entrar en Windows. En el Administrador de tareas aparece como **YTButton Pro**. Con el servidor activo puedes [abrir la guía local](http://127.0.0.1:9876/instalar).
 
 </details>
 
@@ -51,7 +53,7 @@ Algunos vídeos requieren iniciar sesión. Usa esta opción si YouTube pide aute
 <details>
 <summary><strong>¿Cómo se actualiza?</strong></summary>
 
-Cada día el servidor comprueba las versiones de ClinicaPC Tools, yt-dlp, FFmpeg, FFprobe, Node.js y Deno. Verifica los archivos y espera a que terminen las descargas antes de aplicar cambios. Si el servidor no arranca, recupera la versión anterior.
+Cada día el servidor comprueba las versiones de YTButton Pro, yt-dlp, FFmpeg, FFprobe, Node.js y Deno. Verifica los archivos y espera a que terminen las descargas antes de aplicar cambios. Si el servidor no arranca, recupera la versión anterior.
 
 Tampermonkey comprueba las actualizaciones de los botones en GitHub. Recarga YouTube para ver los cambios.
 
@@ -59,4 +61,4 @@ Tampermonkey comprueba las actualizaciones de los botones en GitHub. Recarga You
 
 ---
 
-[Compilación y publicación](LEEME.md) · [Pruebas en GitHub Actions](https://github.com/shadowcatnew/ClinicaPC-Tools/actions/workflows/build.yml) · [Licencia](LicenciaLite.html)
+[Compilación y publicación](LEEME.md) · [Pruebas en GitHub Actions](https://github.com/shadowcatnew/YTButton-Pro/actions/workflows/build.yml) · [Licencia](LicenciaLite.html)

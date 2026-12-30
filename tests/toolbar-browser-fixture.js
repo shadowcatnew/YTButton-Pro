@@ -8,7 +8,7 @@ const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1:19877');
     if (url.pathname === '/suite.js') {
         res.writeHead(200, { 'Content-Type': 'application/javascript' });
-        res.end(fs.readFileSync(path.join(root, 'ClinicaPC-YouTube.user.js'))); return;
+        res.end(fs.readFileSync(path.join(root, 'YTButton-Pro.user.js'))); return;
     }
     const layout = url.searchParams.get('layout') || 'modern';
     const header = '<h1>Video de prueba · botones de descarga</h1>';

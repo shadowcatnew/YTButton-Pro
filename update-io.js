@@ -23,7 +23,7 @@ class UpdateIO {
     constructor(root) { this.root = root; }
     async response(url, optional = false, redirects = 0, timeout = 20000) {
         if (redirects > 6) throw new Error('Demasiadas redirecciones de actualización.');
-        const response = await fetch(safeURL(url), { redirect: 'manual', signal: AbortSignal.timeout(timeout), headers: { 'User-Agent': 'ClinicaPC-Tools-Updater', 'Accept': 'application/vnd.github+json' } });
+        const response = await fetch(safeURL(url), { redirect: 'manual', signal: AbortSignal.timeout(timeout), headers: { 'User-Agent': 'YTButton-Pro-Updater', 'Accept': 'application/vnd.github+json' } });
         if ([301, 302, 303, 307, 308].includes(response.status)) { await response.body?.cancel(); return this.response(new URL(response.headers.get('location'), url).href, optional, redirects + 1, timeout); }
         if (optional && response.status === 404) return null;
         if (!response.ok) throw new Error('HTTP ' + response.status + ' al consultar ' + new URL(url).hostname);

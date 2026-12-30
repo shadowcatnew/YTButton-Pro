@@ -1,12 +1,12 @@
-# ClinicaPC-Tools 9.0 · Servidor de descarga YT
+# YTButton Pro 10.0
 
 ## Para enviar a otro equipo
 
-Envía únicamente `dist/ClinicaPC-Tools-Setup.exe`. Incluye servidor, Node.js, Deno, FFmpeg, FFprobe, yt-dlp y los botones. Windows 10/11 x64. No requiere instalar Python ni Node.js, ni permisos de administrador.
+Envía únicamente `dist/YTButton-Pro-Setup.exe`. Incluye servidor, Node.js, Deno, FFmpeg, FFprobe, yt-dlp y los botones. Windows 10/11 x64. No requiere instalar Python ni Node.js, ni permisos de administrador.
 
-1. Ejecuta el setup. Se instala para ese usuario en `%LOCALAPPDATA%\ClinicaPC-Tools` y pregunta en qué navegador quieres configurarlo: **Opera, Opera GX, Chrome, Edge o Firefox**. Elige uno y pulsa **Continuar**. Si no se detecta, **Examinar** permite seleccionar su ejecutable, también en instalaciones portables.
+1. Ejecuta el setup. Se instala para ese usuario en `%LOCALAPPDATA%\YTButton Pro` y pregunta en qué navegador quieres configurarlo: **Opera, Opera GX, Chrome, Edge o Firefox**. Elige uno y pulsa **Continuar**. Si no se detecta, **Examinar** permite seleccionar su ejecutable, también en instalaciones portables.
 2. La guía se abre en el navegador elegido. Pulsa **Abrir Tampermonkey** y confirma su instalación en la tienda de ese navegador. En Opera y Opera GX se abre el catálogo de Opera. Pulsa **Abrir el permiso de scripts** y comprueba que Tampermonkey esté activado; habilita **Permitir scripts de usuario** o **Modo de desarrollador** si lo solicita. Firefox usa su propio administrador de complementos.
-3. Pulsa **Instalar los 3 botones juntos** y confirma **Instalar** una sola vez. El complemento **ClinicaPC YouTube - AUDIO, VIDEO y SUBTÍTULOS** incluye los tres botones.
+3. Pulsa **Instalar los 3 botones juntos** y confirma **Instalar** una sola vez. El complemento **YTButton Pro - AUDIO, VIDEO y SUBTÍTULOS** incluye los tres botones.
 4. Vuelve a la guía, pulsa **Comprobar instalación** y abre YouTube. Recarga las pestañas de YouTube que ya estuvieran abiertas.
 
 Las confirmaciones de la extensión y sus permisos se completan en el navegador. El setup prepara los archivos y abre las pantallas correspondientes; no modifica los perfiles ni concede permisos del navegador por su cuenta.
@@ -17,13 +17,13 @@ Si ya tenías los tres scripts individuales, desactívalos en Tampermonkey al us
 
 ## Inicio automático y segundo plano
 
-El setup crea **Servidor de descarga YT** en la carpeta Inicio del usuario. Al entrar en Windows inicia el servidor automáticamente, sin consola, con ese nombre en el Administrador de tareas. Puede verse además su proceso hijo `node.exe`. Es un proceso por usuario; empieza al iniciar sesión y solo escucha en `127.0.0.1:9876`.
+El setup crea **YTButton Pro** en la carpeta Inicio del usuario. Al entrar en Windows inicia el servidor automáticamente, sin consola, con ese nombre en el Administrador de tareas. Puede verse además su proceso hijo `node.exe`. Es un proceso por usuario; empieza al iniciar sesión y solo escucha en `127.0.0.1:9876`.
 
 **Instalar botones YouTube** abre la guía en el navegador que elegiste e inicia el servidor si hace falta. Está disponible en el escritorio y el menú Inicio. La elección se guarda en `data/browser.json`; **Elegir o cambiar navegador** permite modificarla. Si el navegador se elimina o cambia de ubicación, se pide elegirlo de nuevo. No se cambia automáticamente a Chrome. Cada navegador necesita su propia instalación de Tampermonkey y del complemento.
 
 El servidor, los scripts, yt-dlp, Node.js LTS, Deno, FFmpeg y FFprobe se comprueban cada 24 horas mientras el servidor está activo. Si el equipo estaba apagado, comprueba el vencimiento al arrancar. La guía permite **Buscar actualizaciones ahora** y muestra las versiones y los errores.
 
-El programa consulta las publicaciones estables de [shadowcatnew/ClinicaPC-Tools](https://github.com/shadowcatnew/ClinicaPC-Tools/releases). Las herramientas se consultan directamente en Node.js, los repositorios oficiales de Deno/yt-dlp y las compilaciones de FFmpeg de Gyan. Descarga por HTTPS, verifica SHA-256 y comprueba que los ejecutables funcionen antes de preparar la instalación. Una herramienta que falle no se reemplaza.
+El programa consulta las publicaciones estables de [shadowcatnew/YTButton-Pro](https://github.com/shadowcatnew/YTButton-Pro/releases). Las herramientas se consultan directamente en Node.js, los repositorios oficiales de Deno/yt-dlp y las compilaciones de FFmpeg de Gyan. Descarga por HTTPS, verifica SHA-256 y comprueba que los ejecutables funcionen antes de preparar la instalación. Una herramienta que falle no se reemplaza.
 
 Las descargas de actualizaciones se preparan en segundo plano; el reemplazo espera a que terminen todas las operaciones activas. Un ayudante externo permite reemplazar también Node y el propio lanzador, reiniciando sin ventanas. Si el servidor actualizado no arranca, se restaura la copia anterior. Una versión del programa que haya fallado no se vuelve a aplicar automáticamente hasta que se publique otra; el botón de búsqueda permite reintentar expresamente. Si falla la red o una comprobación, reintenta después de una hora. Se conserva la última copia de recuperación en `data/updates/jobs` y se limpian los demás temporales del actualizador.
 
@@ -47,7 +47,7 @@ Los archivos se nombran `Subtítulos ES - Título del video.srt`, `Subtítulos E
 
 ## Datos y desinstalación
 
-Preferencias, cookies y registros: `%LOCALAPPDATA%\ClinicaPC-Tools\data`. El setup conserva esos datos al reinstalar. `runtime-versions.json` enumera las versiones, fuentes oficiales y hashes SHA-256 de las herramientas incluidas, comprobadas el 12 de diciembre de 2026.
+Preferencias, cookies y registros: `%LOCALAPPDATA%\YTButton Pro\data`. El setup conserva esos datos al reinstalar. `runtime-versions.json` enumera las versiones, fuentes oficiales y hashes SHA-256 de las herramientas incluidas, comprobadas el 12 de diciembre de 2026.
 
 Desinstala desde Aplicaciones de Windows, el menú Inicio o `Desinstalar.cmd`. Se retiran el servidor y su inicio automático, conservando las descargas y `data`. `Desinstalar.ps1 -RemoveData` elimina también las preferencias. El complemento se retira desde Tampermonkey.
 
@@ -67,4 +67,4 @@ El EXE no está firmado digitalmente. El paquete contiene solo los archivos sele
 - [yt-dlp: descarga por rangos de tiempo y cortes con recodificación](https://github.com/yt-dlp/yt-dlp#download-options).
 - [Node.js LTS](https://nodejs.org/en/download/), [Deno](https://github.com/denoland/deno/releases), [yt-dlp](https://github.com/yt-dlp/yt-dlp/releases) y [FFmpeg para Windows](https://www.gyan.dev/ffmpeg/builds/).
 
-Las licencias de terceros se incluyen en `node/LICENSE` y `third-party`. `LicenciaLite.html` corresponde a la herramienta de Clínica del PC.
+Las licencias de terceros se incluyen en `node/LICENSE` y `third-party`. `LicenciaLite.html` corresponde a la herramienta de YTButton Pro.

@@ -18,15 +18,15 @@ function authorization() {
 }
 (async () => {
     const token = authorization(), base = 'https://api.github.com/repos/' + repository;
-    const headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'User-Agent': 'ClinicaPC-Tools-Publisher', 'X-GitHub-Api-Version': '2022-11-28' };
+    const headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'User-Agent': 'YTButton-Pro-Publisher', 'X-GitHub-Api-Version': '2022-11-28' };
     const api = async (url, options = {}) => {
         const response = await fetch(url, { ...options, headers: { ...headers, ...options.headers } });
         const body = await response.json();
         if (!response.ok) throw new Error('GitHub ' + response.status + ': ' + body.message);
         return body;
     };
-    const files = ['ClinicaPC-Tools-Setup.exe', 'ClinicaPC-Tools-Paquete.zip', 'SHA256SUMS.txt'];
-    const scripts = ['ClinicaPC-YouTube.user.js', 'YouTube-MP3-PRO.user.js', 'YouTube-MP4-PRO.user.js', 'YouTube-Subtitulos-PRO.user.js', 'runtime-versions.json'];
+    const files = ['YTButton-Pro-Setup.exe', 'YTButton-Pro-Paquete.zip', 'SHA256SUMS.txt'];
+    const scripts = ['YTButton-Pro.user.js', 'YouTube-MP3-PRO.user.js', 'YouTube-MP4-PRO.user.js', 'YouTube-Subtitulos-PRO.user.js', 'runtime-versions.json'];
     const checksums = fs.readFileSync(path.join(root, 'dist/SHA256SUMS.txt'), 'utf8');
     for (const file of files.slice(0, 2)) if (!checksums.toLowerCase().includes(await hashFile(path.join(root, 'dist', file)))) throw new Error('Integridad local incorrecta: ' + file);
     const tag = 'v' + version;
@@ -35,8 +35,8 @@ function authorization() {
     const existing = await fetch(base + '/releases/tags/' + tag, { headers });
     if (existing.ok) { release = await existing.json(); if (!release.draft) throw new Error('Esa versión ya está publicada; incrementa release.json.'); }
     else if (existing.status !== 404) throw new Error('No se pudo consultar la publicación: ' + existing.status);
-    else release = await api(base + '/releases', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tag_name: tag, target_commitish: head, name: 'ClinicaPC-Tools ' + version,
-        body: 'Instalador para Windows 10/11 x64. Incluye servidor silencioso, AUDIO, VIDEO, subtítulos y actualizaciones automáticas. Descarga ClinicaPC-Tools-Setup.exe. Fuentes, versiones y hashes incluidos en el paquete.', draft: true, prerelease: false }) });
+    else release = await api(base + '/releases', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tag_name: tag, target_commitish: head, name: 'YTButton Pro ' + version,
+        body: 'Instalador para Windows 10/11 x64. Incluye servidor silencioso, AUDIO, VIDEO, subtítulos y actualizaciones automáticas. Descarga YTButton-Pro-Setup.exe. Fuentes, versiones y hashes incluidos en el paquete.', draft: true, prerelease: false }) });
     const assets = [...files.map(file => ({ file: path.join(root, 'dist', file), name: file })), ...scripts.map(file => ({ file: path.join(root, file), name: file }))];
     for (const asset of assets) {
         const size = fs.statSync(asset.file).size;

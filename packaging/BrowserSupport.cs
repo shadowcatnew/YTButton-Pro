@@ -19,8 +19,8 @@ internal static class BrowserSupport {
     internal static readonly string[] Ids = { "opera", "opera-gx", "chrome", "edge", "firefox" };
     internal static readonly string[] Names = { "Opera", "Opera GX", "Google Chrome", "Microsoft Edge", "Mozilla Firefox" };
     internal static string DataDirectory {
-        get { return Environment.GetEnvironmentVariable("CLINICAPC_DATA_DIR") ??
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ClinicaPC-Tools", "data"); }
+        get { return Environment.GetEnvironmentVariable("YTBUTTONPRO_DATA_DIR") ??
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YTButton Pro", "data"); }
     }
     internal static string[] CandidatePaths(string id, string local, string programFiles, string programFilesX86) {
         var result = new List<string>();
@@ -81,7 +81,7 @@ internal static class BrowserSupport {
                 if (id == "edge") return "edge://extensions/";
                 if (id == "firefox") return "about:addons";
                 return "chrome://extensions/?id=dhdgffkkebhmkfjojejmpbldmpobfkfo";
-            case "install": return "https://www.tampermonkey.net/script_installation.php#url=" + Uri.EscapeDataString("http://127.0.0.1:9876/scripts/ClinicaPC-YouTube.user.js");
+            case "install": return "https://www.tampermonkey.net/script_installation.php#url=" + Uri.EscapeDataString("http://127.0.0.1:9876/scripts/YTButton-Pro.user.js");
             case "youtube": return "https://www.youtube.com/";
             default: throw new ArgumentException("Acción no permitida");
         }

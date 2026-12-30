@@ -105,7 +105,7 @@ function createSubtitleHandler({ exec, buildArgs, base, getConfig, resolveUnique
                 Object.values(exportOptions).some(value => typeof value !== 'boolean')) {
                 json(res, 400, { error: 'Video, idioma o formato inválido' }); return true;
             }
-            temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'clinicAPC-subs-'));
+            temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'YTButtonPro-subs-'));
             await execute([...buildArgs(), '--ignore-no-formats-error',
                 automatic ? '--no-write-subs' : '--no-write-auto-subs', automatic ? '--write-auto-subs' : '--write-subs',
                 '--sub-langs', '^' + lang.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$',

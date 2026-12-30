@@ -38,7 +38,7 @@ async function catalog(io, repository) {
             if (!/^[A-Za-z\d_.-]+\/[A-Za-z\d_.-]+$/.test(repository)) throw new Error('Repositorio de actualizaciones inválido.');
             const release = await githubRelease(io, repository, true);
             if (!release) return null;
-            const asset = githubAsset(release, 'ClinicaPC-Tools-Paquete.zip', repository);
+            const asset = githubAsset(release, 'YTButton-Pro-Paquete.zip', repository);
             let hash;
             if (asset.digest) hash = sha(asset.digest);
             else hash = checksum(await io.text(githubAsset(release, 'SHA256SUMS.txt', repository).browser_download_url), asset.name);

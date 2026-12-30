@@ -1,2 +1,2 @@
 @echo off
-start "" "%~dp0Servidor de descarga YT.exe" --instalar-botones
+start "" "%~dp0YTButton Pro.exe" --instalar-botones

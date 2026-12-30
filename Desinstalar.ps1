@@ -5,18 +5,18 @@ $target = [IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\')
 $marker = Join-Path $target 'installation.json'
 if (-not (Test-Path -LiteralPath $marker)) { throw 'No se encontró una instalación válida en esta carpeta.' }
 $installation = Get-Content -LiteralPath $marker -Raw | ConvertFrom-Json
-if ($installation.app -ne 'ClinicaPC-Tools' -or $installation.path.TrimEnd('\') -ne $target -or
+if ($installation.app -ne 'YTButton Pro' -or $installation.path.TrimEnd('\') -ne $target -or
     $target -eq [IO.Path]::GetPathRoot($target).TrimEnd('\')) { throw 'La ruta de desinstalación no es válida.' }
-if (-not $PSCmdlet.ShouldProcess($target, 'Desinstalar Servidor de descarga YT')) { return }
-$ownExecutables = @((Join-Path $target 'Servidor de descarga YT.exe'), (Join-Path $target 'node\node.exe'))
+if (-not $PSCmdlet.ShouldProcess($target, 'Desinstalar YTButton Pro')) { return }
+$ownExecutables = @((Join-Path $target 'YTButton Pro.exe'), (Join-Path $target 'node\node.exe'))
 Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $ownExecutables -contains $_.ExecutablePath } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 if (-not $NoShortcuts) {
-    $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'ClinicaPC-Tools'
+    $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'YTButton Pro'
     $links = @(
-        (Join-Path ([Environment]::GetFolderPath('Startup')) 'Servidor de descarga YT.lnk'),
+        (Join-Path ([Environment]::GetFolderPath('Startup')) 'YTButton Pro.lnk'),
         (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Instalar botones YouTube.lnk'),
-        (Join-Path $menu 'Servidor de descarga YT.lnk'), (Join-Path $menu 'Instalar botones YouTube.lnk'),
+        (Join-Path $menu 'YTButton Pro.lnk'), (Join-Path $menu 'Instalar botones YouTube.lnk'),
         (Join-Path $menu 'Desinstalar.lnk'))
     $shell = New-Object -ComObject WScript.Shell
     foreach ($link in $links) {
@@ -25,7 +25,7 @@ if (-not $NoShortcuts) {
             if ($destination.StartsWith($target + '\', [StringComparison]::OrdinalIgnoreCase)) { Remove-Item -LiteralPath $link -Force }
         }
     }
-    $registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ClinicaPC-Tools'
+    $registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\YTButton Pro'
     if ((Get-ItemProperty -Path $registry -ErrorAction SilentlyContinue).InstallLocation -eq $target) { Remove-Item -LiteralPath $registry -Recurse -Force }
 }
 $manifest = Get-Content -LiteralPath (Join-Path $target 'manifest.json') -Raw | ConvertFrom-Json

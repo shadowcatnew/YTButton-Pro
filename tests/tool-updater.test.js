@@ -11,7 +11,7 @@ function fixture(t, providers) {
     fs.mkdirSync(path.join(__dirname, '..', '.test-work'), { recursive: true });
     const root = fs.mkdtempSync(path.join(__dirname, '..', '.test-work', 'update-test-'));
     fs.writeFileSync(path.join(root, 'release.json'), '{"version":"9.0"}');
-    fs.writeFileSync(path.join(root, 'update-source.json'), '{"repository":"shadowcatnew/ClinicaPC-Tools"}');
+    fs.writeFileSync(path.join(root, 'update-source.json'), '{"repository":"shadowcatnew/YTButton-Pro"}');
     fs.writeFileSync(path.join(root, 'runtime-versions.json'), '{"tools":[{"file":"yt-dlp.exe","version":"2026.1.1"}]}');
     fs.writeFileSync(path.join(root, 'yt-dlp.exe'), '2026.1.1');
     let now = 2000000000000, restarted = 0;
@@ -44,7 +44,7 @@ test('elige Node LTS x64, Deno estable, yt-dlp y el par FFmpeg/FFprobe desde los
         },
         async text(url) { return url.includes('SHASUMS') ? digest+'  node-v26.15.0-win-x64.zip' : url.endsWith('release-version') ? '9.1' : digest; }
     };
-    const providers = await catalog(io,'shadowcatnew/ClinicaPC-Tools');
+    const providers = await catalog(io,'shadowcatnew/YTButton-Pro');
     assert.equal((await providers.node()).version,'26.15.0');
     assert.equal((await providers.deno()).version,'2.9.9'); assert.equal((await providers.ytdlp()).direct,'yt-dlp.exe');
     assert.deepEqual((await providers.ffmpeg()).files.slice(0,2).map(item=>item.path),['ffmpeg.exe','ffprobe.exe']);

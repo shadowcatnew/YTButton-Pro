@@ -2,12 +2,12 @@
 <html lang="es">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Configurar YouTube · Clínica del PC</title>
+<title>Configurar YouTube · YTButton Pro</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#111420;color:#edf1ff;font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:40px auto;padding:0 24px}h1{font-size:36px;line-height:1.2;margin:14px 0}h2{font-size:22px;margin:0 0 8px}section{background:#1c2133;padding:24px;margin:18px 0;border:1px solid #343d56;border-radius:16px}a{color:#b7ceff}.button,button{display:inline-block;background:#4674ed;color:white;text-decoration:none;padding:12px 18px;border:0;border-radius:9px;margin:5px 8px 5px 0;cursor:pointer;font:600 15px system-ui}.yellow{background:#ffd400;color:#171717}.muted{color:#b7c1db}.badge{display:inline-block;font-size:12px;background:#29314b;border-radius:20px;padding:4px 12px}#status,#suite-status{padding:10px 16px;background:#29314b;border-radius:8px}code{overflow-wrap:anywhere}details{margin-top:20px}summary{cursor:pointer;font-weight:600}small{display:block;color:#b7c1db}.number{color:#ffd400;margin-right:8px}ol{padding-left:22px}#action-message{min-height:25px}button:disabled{opacity:.55;cursor:wait}.tip{border-left:3px solid #ffd400;padding-left:14px}
 </style>
 <main>
-<span class="badge">CLÍNICA DEL PC · WINDOWS 10/11 x64</span>
+<span class="badge">YTButton Pro · WINDOWS 10/11 x64</span>
 <h1>Los tres botones, una sola instalación</h1>
 <p>Tu servidor ya está preparado. Elige dónde quieres añadir AUDIO, VIDEO y SUBTÍTULOS. Todos los pasos se abrirán en ese navegador.</p>
 <p id="status" role="status">Comprobando servidor…</p>
@@ -29,13 +29,13 @@
 <details><summary>¿Se abre el código o no aparece el instalador?</summary>
 <ol><li>En el navegador elegido, abre el icono de Tampermonkey → <strong>Panel de control</strong> → <strong>Utilidades</strong>.</li>
 <li>En <strong>Instalar desde URL</strong>, pega esta dirección y pulsa <strong>Instalar</strong>:</li></ol>
-<p><code id="suite-url">http://127.0.0.1:9876/scripts/ClinicaPC-YouTube.user.js</code></p>
+<p><code id="suite-url">http://127.0.0.1:9876/scripts/YTButton-Pro.user.js</code></p>
 <button id="copy-url">Copiar dirección</button>
 <p>También puedes crear un script nuevo y pegar el complemento completo: <button id="copy-script">Copiar complemento</button></p>
-<a href="/scripts/ClinicaPC-YouTube.user.js" target="_blank">Ver el complemento único</a>
+<a href="/scripts/YTButton-Pro.user.js" target="_blank">Ver el complemento único</a>
 </details>
 <details><summary>Ya tenía instalados los tres scripts por separado</summary>
-<p>Desactiva en Tampermonkey las entradas antiguas de MP3, MP4 y Subtítulos y conserva únicamente <strong>ClinicaPC YouTube - AUDIO, VIDEO y SUBTÍTULOS</strong>. Luego recarga YouTube.</p>
+<p>Desactiva en Tampermonkey las entradas antiguas de MP3, MP4 y Subtítulos y conserva únicamente <strong>YTButton Pro - AUDIO, VIDEO y SUBTÍTULOS</strong>. Luego recarga YouTube.</p>
 <p>Si prefieres mantener la instalación anterior, puedes actualizar cada script:</p>
 <a href="/scripts/YouTube-MP3-PRO.user.js" target="_blank">Instalar AUDIO / MP3</a> ·
 <a href="/scripts/YouTube-MP4-PRO.user.js" target="_blank">Instalar VIDEO / MP4</a> ·
@@ -50,7 +50,7 @@
 <p>En AUDIO y VIDEO puedes activar <strong>Recortar (opcional)</strong> y elegir <strong>Inicio</strong> y <strong>Final</strong>. Admite segundos, mm:ss o hh:mm:ss, y permite tomar la posición actual del reproductor. Desactiva la casilla para descargar el archivo completo.</p>
 <details><summary>El complemento está activado pero no veo los botones</summary>
 <p>Comprueba primero el mensaje de instalación de esta sección. «Instalado» en Tampermonkey no siempre significa que el navegador permita ejecutarlo.</p>
-<ol><li>Abre Tampermonkey desde el mismo navegador y confirma que <strong>ClinicaPC YouTube - AUDIO, VIDEO y SUBTÍTULOS</strong> está activado para YouTube.</li>
+<ol><li>Abre Tampermonkey desde el mismo navegador y confirma que <strong>YTButton Pro - AUDIO, VIDEO y SUBTÍTULOS</strong> está activado para YouTube.</li>
 <li>En los ajustes de la extensión, comprueba el acceso a <strong>youtube.com</strong> y <strong>127.0.0.1</strong>. Si tu navegador solicita «Permitir scripts de usuario» o «Modo de desarrollador», revisa ese permiso en el paso 1.</li>
 <li>Si la guía detecta una versión antigua, pulsa <strong>Instalar los 3 botones juntos</strong> y confirma <strong>Actualizar</strong> en Tampermonkey. Recarga YouTube después.</li></ol></details>
 <small>Los paneles se acomodan abajo a la derecha y se reajustan al cerrar uno. La tuerca de SUBTÍTULOS permite exportar SRT, VTT o TXT, con o sin numeración, tiempos y renglones.</small>
@@ -61,7 +61,7 @@
 <small>Tampermonkey comprueba las nuevas versiones del complemento desde GitHub. Si aún no se actualizó, usa «Instalar los 3 botones juntos» y confirma «Actualizar». La propia extensión se actualiza mediante la tienda del navegador.</small></section>
 <details><summary>Servidor y ayuda</summary><p>El servidor se inicia sin ventana al entrar en Windows. El actualizador conserva una copia de recuperación para restaurar la versión anterior si una actualización impide arrancar.</p>
 <p>Para volver a esta guía, usa el acceso directo <strong>Instalar botones YouTube</strong>. Si la guía está dentro de otra app, pulsa:</p><button data-action="guide">Abrir esta guía en el navegador elegido</button>
-<p>Registros: <code>%LOCALAPPDATA%\ClinicaPC-Tools\data\servidor.log</code></p></details>
+<p>Registros: <code>%LOCALAPPDATA%\YTButton Pro\data\servidor.log</code></p></details>
 </main>
 <script>
 const message = document.getElementById('action-message');
@@ -112,7 +112,7 @@ document.getElementById('copy-url').addEventListener('click', async () => {
  catch (_) { message.textContent='Selecciona y copia la dirección que aparece en esta página.'; }
 });
 document.getElementById('copy-script').addEventListener('click', async () => {
- try { const response=await fetch('/scripts/ClinicaPC-YouTube.user.js'); if(!response.ok)throw new Error('No se pudo obtener el complemento'); await navigator.clipboard.writeText(await response.text());message.textContent='Complemento copiado. Pégalo en un script nuevo de Tampermonkey y guarda.'; }
+ try { const response=await fetch('/scripts/YTButton-Pro.user.js'); if(!response.ok)throw new Error('No se pudo obtener el complemento'); await navigator.clipboard.writeText(await response.text());message.textContent='Complemento copiado. Pégalo en un script nuevo de Tampermonkey y guarda.'; }
  catch (error) { message.textContent=error.message; }
 });
 async function check() {
@@ -120,11 +120,11 @@ async function check() {
  let serverVersion = null;
  try {
   const response=await fetch('/ping',{signal:AbortSignal.timeout(3000)}); const data=await response.json();
-  if(!response.ok || data.app!=='ClinicaPC-Tools')throw new Error();
+  if(!response.ok || data.app!=='YTButton Pro')throw new Error();
   serverVersion=data.version;
   status.textContent='Servidor activo · versión '+data.version;status.style.background='#164b39';
- } catch(_) { status.textContent='Servidor no disponible. Abre «Servidor de descarga YT» y vuelve a esta guía.';status.style.background='#633c27'; }
- const version=document.documentElement.getAttribute('data-clinicapc-suite');
+ } catch(_) { status.textContent='Servidor no disponible. Abre «YTButton Pro» y vuelve a esta guía.';status.style.background='#633c27'; }
+ const version=document.documentElement.getAttribute('data-ytbuttonpro-suite');
  const state=document.getElementById('suite-status');
  if(version && serverVersion && version!==serverVersion){state.textContent='Complemento antiguo: versión '+version+'. Pulsa «Instalar los 3 botones juntos» y confirma «Actualizar» para instalar la versión '+serverVersion+'.';state.style.background='#633c27';}
  else if(version){state.textContent='Complemento ejecutándose en este navegador · versión '+version;state.style.background='#164b39';}
