@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="336" viewBox="0 0 1080 336">
+  <title>ClinicaPC Tools · Ejemplo de recorte de 36 segundos</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".5"><stop stop-color="#21173e"/><stop offset="1" stop-color="#091527"/></linearGradient>
+    <linearGradient id="wave"><stop stop-color="#c88aff"/><stop offset="1" stop-color="#56bfff"/></linearGradient>
+    <clipPath id="selection"><rect x="520" y="82" width="319" height="162"/></clipPath>
+    <path id="signal" d="M412 159v8 M422 151v24 M432 140v46 M442 149v28 M452 131v64 M462 124v78 M472 145v36 M482 155v16 M492 147v32 M502 134v58 M512 149v28 M522 140v46 M532 128v70 M542 116v94 M552 109v108 M562 127v72 M572 145v36 M582 139v48 M592 125v76 M602 105v116 M612 120v86 M622 133v60 M632 155v16 M642 151v24 M652 138v50 M662 128v70 M672 145v36 M682 152v22 M692 145v36 M702 129v68 M712 122v82 M722 105v116 M732 117v92 M742 139v48 M752 129v68 M762 142v42 M772 151v24 M782 136v54 M792 116v94 M802 123v80 M812 138v50 M822 146v34 M832 151v24 M842 137v52 M852 131v64 M862 142v42 M872 152v22 M882 149v28 M892 135v56 M902 119v88 M912 124v78 M922 136v54 M932 144v38 M942 137v52 M952 148v30 M962 154v18 M972 157v12 M982 151v24 M992 157v12 M1002 160v6"/>
+  </defs>
+  <rect width="1080" height="336" rx="24" fill="url(#bg)"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#fafaff">
+    <text x="44" y="70" font-size="15" font-weight="700" letter-spacing="3" fill="#c6adff">RECORTE DE AUDIO</text>
+    <text x="42" y="135" font-size="46" font-weight="700">Solo la parte</text>
+    <text x="42" y="188" font-size="46" font-weight="700">que quieres.</text>
+    <g font-size="14" font-weight="700" text-anchor="middle">
+      <rect x="44" y="237" width="126" height="39" rx="20" fill="#ffda16"/><text x="107" y="262" fill="#171020">SUBTÍTULOS</text>
+      <rect x="178" y="237" width="86" height="39" rx="20" fill="#9025cc"/><text x="221" y="262">AUDIO</text>
+      <rect x="272" y="237" width="86" height="39" rx="20" fill="#1265df"/><text x="315" y="262">VIDEO</text>
+    </g>
+    <rect x="386" y="36" width="655" height="264" rx="18" fill="#0c101c" stroke="#39405b"/>
+    <rect x="520" y="82" width="319" height="162" fill="#7162ff" opacity=".14"/>
+    <g stroke-width="5" stroke-linecap="round">
+      <use href="#signal" stroke="#39445e"/>
+      <use href="#signal" stroke="url(#wave)" clip-path="url(#selection)"/>
+      <path d="M520 82v162 M839 82v162" stroke="#c1b6ff" stroke-width="2"/>
+      <path d="M515 82h10 M834 82h10 M515 244h10 M834 244h10" stroke="#c1b6ff"/>
+    </g>
+    <g font-size="17" text-anchor="middle" fill="#dadffb">
+      <text x="520" y="269">00:12</text><text x="839" y="269">00:48</text>
+      <text x="680" y="69" font-weight="700">36 segundos</text>
+    </g>
+  </g>
+</svg>

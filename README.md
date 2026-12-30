@@ -1,15 +1,62 @@
-# ClinicaPC-Tools
+<div align="center">
 
-Servidor local de descargas de YouTube para Windows 10/11 x64, con botones **AUDIO**, **VIDEO** y **SUBTÍTULOS** para Tampermonkey.
+# ClinicaPC Tools
 
-[Descargar el instalador](https://github.com/shadowcatnew/ClinicaPC-Tools/releases/latest/download/ClinicaPC-Tools-Setup.exe) · [Versiones y hashes](https://github.com/shadowcatnew/ClinicaPC-Tools/releases) · [Guía completa](LEEME.md)
+**Descarga audio, vídeo y subtítulos desde YouTube en Windows.**
 
-Ejecuta el setup y elige tu navegador: Opera, Opera GX, Chrome, Edge o Firefox. La guía abre la tienda correspondiente y permite instalar los tres botones en un solo complemento. El servidor se inicia al entrar en Windows, sin consola, con el nombre **Servidor de descarga YT**.
+[![Descargar para Windows x64](https://img.shields.io/badge/Descargar_para_Windows-x64-7c3aed?style=for-the-badge)](https://github.com/shadowcatnew/ClinicaPC-Tools/releases/latest/download/ClinicaPC-Tools-Setup.exe)
+[![Última versión](https://img.shields.io/github/v/release/shadowcatnew/ClinicaPC-Tools?label=Versi%C3%B3n&style=for-the-badge&color=087f85)](https://github.com/shadowcatnew/ClinicaPC-Tools/releases/latest)
+[![Estrellas](https://img.shields.io/github/stars/shadowcatnew/ClinicaPC-Tools?style=for-the-badge&color=f5ba37)](https://github.com/shadowcatnew/ClinicaPC-Tools/stargazers)
 
-Incluye descarga de audio/video, recortes por inicio y final, subtítulos manuales y automáticos, y exportación SRT, VTT y texto plano. Las descargas pueden depender de la disponibilidad del video y de una sesión válida de YouTube.
+[Guía completa](LEEME.md) · [Novedades y sumas SHA-256](https://github.com/shadowcatnew/ClinicaPC-Tools/releases) · [Informar de un problema](https://github.com/shadowcatnew/ClinicaPC-Tools/issues)
 
-El programa y las herramientas se comprueban diariamente. El servidor y los scripts se obtienen de las publicaciones de este repositorio; Node.js LTS, Deno, yt-dlp, FFmpeg y FFprobe se comprueban en sus fuentes oficiales. Los archivos se verifican antes de instalarlos y el reemplazo espera a que no haya descargas activas. Una actualización que impida arrancar el servidor se revierte automáticamente.
+</div>
 
-Este repositorio contiene código, pruebas e instrucciones de compilación. Los ejecutables se distribuyen en **Releases**. No contiene cookies, sesiones, preferencias ni registros personales. Las condiciones de la aplicación están en [LicenciaLite.html](LicenciaLite.html); las licencias de terceros se incluyen con el instalador.
+![Ejemplo de recorte desde 00:12 hasta 00:48 y botones de subtítulos, audio y vídeo](docs/portada.svg)
 
-Para publicar una versión: cambia `release.json`, sube los cambios a `main` y ejecuta el workflow **Verificar y publicar instalador** con **publish** activado. El workflow prepara las herramientas, ejecuta las pruebas, construye el setup y comprueba la recuperación antes de publicar.
+## ¿Qué quieres guardar?
+
+| Botón | Opciones |
+| --- | --- |
+| 🟣 **AUDIO** | Elige MP3, M4A, FLAC, Opus o el audio original. Ajusta la tasa de bits y guarda solo el fragmento que quieras. |
+| 🔵 **VIDEO** | Selecciona la resolución y el formato. Para recortar, marca el inicio y el final mientras ves el vídeo. |
+| 🟡 **SUBTÍTULOS** | Elige el idioma y la pista manual o automática disponible. Exporta en SRT, VTT o TXT, con o sin marcas de tiempo. |
+
+Cada botón recuerda su propia carpeta de descarga. Puedes cambiarla desde el engranaje de su panel.
+
+## Instalación en Windows 10 y 11
+
+1. **[Descarga el instalador de 64 bits](https://github.com/shadowcatnew/ClinicaPC-Tools/releases/latest/download/ClinicaPC-Tools-Setup.exe)** y elige Opera, Opera GX, Chrome, Edge o Firefox.
+2. **Instala Tampermonkey** desde la tienda que abre el asistente. Activa los permisos que indique la guía.
+3. **Instala los tres botones juntos** con el script de ClinicaPC. Confirma la instalación en Tampermonkey y recarga YouTube.
+
+> Si ya usas el script combinado, deja desactivados los tres scripts individuales para evitar duplicados.
+
+## Preguntas frecuentes
+
+<details>
+<summary><strong>¿Tengo que abrir el servidor cada vez?</strong></summary>
+
+Se inicia al entrar en Windows. En el Administrador de tareas aparece como **Servidor de descarga YT**. Con el servidor activo puedes [abrir la guía local](http://127.0.0.1:9876/instalar).
+
+</details>
+
+<details>
+<summary><strong>¿Para qué sirve conectar la sesión de YouTube?</strong></summary>
+
+Algunos vídeos requieren iniciar sesión. Usa esta opción si YouTube pide autenticación. La disponibilidad de las pistas y las traducciones depende de cada vídeo.
+
+</details>
+
+<details>
+<summary><strong>¿Cómo se actualiza?</strong></summary>
+
+Cada día el servidor comprueba las versiones de ClinicaPC Tools, yt-dlp, FFmpeg, FFprobe, Node.js y Deno. Verifica los archivos y espera a que terminen las descargas antes de aplicar cambios. Si el servidor no arranca, recupera la versión anterior.
+
+Tampermonkey comprueba las actualizaciones de los botones en GitHub. Recarga YouTube para ver los cambios.
+
+</details>
+
+---
+
+[Compilación y publicación](LEEME.md) · [Pruebas en GitHub Actions](https://github.com/shadowcatnew/ClinicaPC-Tools/actions/workflows/build.yml) · [Licencia](LicenciaLite.html)
