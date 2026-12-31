@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YTButton Pro - AUDIO, VIDEO y SUBTÍTULOS
 // @namespace    YTButton Pro
-// @version      10.0
+// @version      10.0.1
 // @description  Los tres botones de descarga con sus ajustes en una sola instalación.
 // @match        https://*.youtube.com/*
 // @match        http://127.0.0.1:9876/instalar*
@@ -16,7 +16,7 @@
 
 (function () {
 if (location.hostname === '127.0.0.1' && location.pathname.startsWith('/instalar')) {
-document.documentElement.setAttribute('data-ytbuttonpro-suite', '10.0');
+document.documentElement.setAttribute('data-ytbuttonpro-suite', '10.0.1');
 return;
 }
 try {

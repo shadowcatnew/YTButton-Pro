@@ -5,7 +5,7 @@
 // @grant        GM_xmlhttpRequest
 // @connect      127.0.0.1
 // @noframes
-// @version      10.0
+// @version      10.0.1
 // @description  Descarga MP4/MOV/MKV/WEBM/AV1 - con selector de calidad, formato, configuración independiente, progreso real y abrir archivo/carpeta
 // @downloadURL  https://github.com/shadowcatnew/YTButton-Pro/releases/latest/download/YouTube-MP4-PRO.user.js
 // @updateURL    https://github.com/shadowcatnew/YTButton-Pro/releases/latest/download/YouTube-MP4-PRO.user.js

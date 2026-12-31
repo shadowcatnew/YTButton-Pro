@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Subtítulos PRO (YTButton Pro)
 // @namespace    YTButton Pro
-// @version      10.0
+// @version      10.0.1
 // @description  Botón amarillo SUBTÍTULOS: idiomas manuales/automáticos de YouTube y generación de SRT/VTT.
 // @match        https://*.youtube.com/*
 // @grant        GM_xmlhttpRequest
